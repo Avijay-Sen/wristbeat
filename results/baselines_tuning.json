@@ -1,0 +1,151 @@
+{
+  "config": {
+    "archive_sha256": "5772387956e34e2e2dc4c2ddbeb98cb70569d5112fa4c13ee98a17680b84a1f3",
+    "subjects": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "group": "tuning",
+    "window_s": 8,
+    "step_s": 2,
+    "range_bpm": [
+      30,
+      240
+    ],
+    "zero_pad_s": 64,
+    "training_mean": "mean of the other listed subjects, each weighted equally"
+  },
+  "methods": {
+    "Naive spectral peak": {
+      "mae": 23.100025610906368,
+      "mae_per_subject": {
+        "1": 13.246481508915542,
+        "2": 15.222974300481825,
+        "3": 19.472600076662655,
+        "4": 21.795408466280183,
+        "5": 45.76266370219164
+      },
+      "per_activity": {
+        "transition": {
+          "mae": 26.44622125582015,
+          "subjects": 5,
+          "windows": 5953
+        },
+        "sitting": {
+          "mae": 4.271675221311801,
+          "subjects": 5,
+          "windows": 1533
+        },
+        "stairs": {
+          "mae": 41.47126590690719,
+          "subjects": 5,
+          "windows": 987
+        },
+        "table soccer": {
+          "mae": 37.97663779178396,
+          "subjects": 5,
+          "windows": 777
+        },
+        "cycling": {
+          "mae": 41.51236621799482,
+          "subjects": 5,
+          "windows": 1040
+        },
+        "driving": {
+          "mae": 19.565303683701394,
+          "subjects": 5,
+          "windows": 2277
+        },
+        "lunch": {
+          "mae": 18.41623283426233,
+          "subjects": 5,
+          "windows": 4943
+        },
+        "walking": {
+          "mae": 32.35841573019371,
+          "subjects": 5,
+          "windows": 1683
+        },
+        "working": {
+          "mae": 14.98878914780958,
+          "subjects": 5,
+          "windows": 3097
+        }
+      },
+      "bland_altman": {
+        "bias": -19.887111416294765,
+        "lower": -82.43605342768659,
+        "upper": 42.66183059509706,
+        "observed_p2_5": -97.15067861340763,
+        "observed_p97_5": 18.464591391471384
+      }
+    },
+    "Training-set mean": {
+      "mae": 21.10214143435533,
+      "mae_per_subject": {
+        "1": 24.207886418415907,
+        "2": 15.468530596494068,
+        "3": 12.562650607694765,
+        "4": 10.989565693988324,
+        "5": 42.282073855183604
+      },
+      "per_activity": {
+        "transition": {
+          "mae": 20.867747396041153,
+          "subjects": 5,
+          "windows": 5953
+        },
+        "sitting": {
+          "mae": 30.741142898705117,
+          "subjects": 5,
+          "windows": 1533
+        },
+        "stairs": {
+          "mae": 29.246717359671624,
+          "subjects": 5,
+          "windows": 987
+        },
+        "table soccer": {
+          "mae": 19.855186940952848,
+          "subjects": 5,
+          "windows": 777
+        },
+        "cycling": {
+          "mae": 30.654844372756095,
+          "subjects": 5,
+          "windows": 1040
+        },
+        "driving": {
+          "mae": 19.980788014065592,
+          "subjects": 5,
+          "windows": 2277
+        },
+        "lunch": {
+          "mae": 18.75596794175616,
+          "subjects": 5,
+          "windows": 4943
+        },
+        "walking": {
+          "mae": 16.381784658435947,
+          "subjects": 5,
+          "windows": 1683
+        },
+        "working": {
+          "mae": 18.378545579316942,
+          "subjects": 5,
+          "windows": 3097
+        }
+      },
+      "bland_altman": {
+        "bias": -0.4034894856722036,
+        "lower": -58.55531864704183,
+        "upper": 57.74833967569742,
+        "observed_p2_5": -65.0591875705546,
+        "observed_p97_5": 38.29305847311312
+      }
+    }
+  }
+}

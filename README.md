@@ -4,8 +4,9 @@ Research prototype for heart rate estimation from a wrist optical sensor (PPG)
 while the wearer is moving. It uses the accelerometer to tell the pulse apart
 from motion.
 
-**Status:** data loading, checks and synthetic signals. There is no estimator and there are
-no accuracy results yet. See [docs/data.md](docs/data.md) for what the data looks like.
+**Status:** data loading, checks, metrics and two simple baselines. There is no motion-robust
+estimator yet. Baseline results on the tuning subjects are in
+[results/baselines_tuning.md](results/baselines_tuning.md). See [docs/data.md](docs/data.md) for what the data looks like.
 See [PLAN.md](PLAN.md) for the roadmap and [docs/design.md](docs/design.md) for decisions.
 
 ## Development
@@ -17,6 +18,7 @@ make setup
 make check        # lint and tests, no dataset needed
 make data         # download and convert the dataset (2.7 GB download, about 6 GB of disk)
 make check-data   # regenerate results/data_checks.json and the data figures
+make baselines    # score the two baselines on the tuning subjects
 ```
 
 ## Data and license

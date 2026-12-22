@@ -28,10 +28,28 @@
 - **The demo should not call BVP "raw".** It appears to be processed inside the wristband.
 - **Held-out walking results cover nine people.** Subject 6 has no walking data.
 
+## Phase 2 decisions
+
+- **MAE is averaged per subject first**, so longer recordings do not count more. Activity
+  rows average only the subjects who did that activity.
+- **Bland-Altman limits allow for repeated measurements.** Windows from one person are
+  alike, so within-subject and between-subject variance are estimated separately and added.
+  Errors here are far from normal, so observed percentiles are reported beside the limits.
+- **Bland-Altman plots use the ECG value on the x-axis**, not the average of both methods,
+  because ECG is the reference rather than an equal alternative.
+- **The training mean excludes the predicted subject**, even within subjects 1-5.
+- **Scoring refuses subjects 6-15** until the Phase 3 freeze (`check_subjects_allowed`).
+- **The naive peak has no motion handling, tracking or peak interpolation**, on purpose.
+
+On subjects 1-5 the naive peak loses to the training mean overall and in most activities with
+strong motion (`results/baselines_tuning.md`). It works at rest, but motion pulls it far below
+the true rate.
+
 ## Open questions
 
 | Phase | Question | Suggestion |
 |---|---|---|
+| 3 | R3 only asks to beat the naive peak, which is weaker than guessing the mean | Also require beating the training mean, overall and while walking |
 | 3 | R5 has no pass threshold | Lower MAE at 80% coverage than at 100%, plus the full curve |
 | 3 | Overlapping windows are not independent | Confidence intervals across subjects |
 | 4 | CNN trains on 14 subjects per fold, classical tunes on 5 | Compare on 6-15 and disclose, or also train a CNN on 1-5 |

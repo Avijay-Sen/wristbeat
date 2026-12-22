@@ -34,4 +34,5 @@ measured results, then stop for review.
 - `make setup` installs the locked environment
 - `make check` runs lint and tests
 - `make data` downloads and converts the dataset; `make check-data` checks it
+- `make baselines` scores the two baselines on tuning subjects
 - `make format` fixes formatting
