@@ -53,7 +53,6 @@ is the average of subjects 1-5.
 
 | Phase | Question | Suggestion |
 |---|---|---|
-| 3 | R5 has no pass threshold | Lower MAE at 80% coverage than at 100%, plus the full curve |
 | 3 | Overlapping windows are not independent | Confidence intervals across subjects |
 | 4 | CNN trains on 14 subjects per fold, classical tunes on 5 | Compare on 6-15 and disclose, or also train a CNN on 1-5 |
 | 5 | A 4096-point real KISS FFT may exceed 64 KB with its buffers (estimate) | 2048 points, or compute only the heart rate band |
