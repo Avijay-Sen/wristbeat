@@ -45,11 +45,14 @@ On subjects 1-5 the naive peak loses to the training mean overall and in most ac
 strong motion (`results/baselines_tuning.md`). It works at rest, but motion pulls it far below
 the true rate.
 
+**R3 was made stricter** after seeing this and before any classical method existed: it now
+requires beating both baselines, overall and while walking. For subjects 6-15 the training mean
+is the average of subjects 1-5.
+
 ## Open questions
 
 | Phase | Question | Suggestion |
 |---|---|---|
-| 3 | R3 only asks to beat the naive peak, which is weaker than guessing the mean | Also require beating the training mean, overall and while walking |
 | 3 | R5 has no pass threshold | Lower MAE at 80% coverage than at 100%, plus the full curve |
 | 3 | Overlapping windows are not independent | Confidence intervals across subjects |
 | 4 | CNN trains on 14 subjects per fold, classical tunes on 5 | Compare on 6-15 and disclose, or also train a CNN on 1-5 |

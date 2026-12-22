@@ -63,7 +63,7 @@ Targets are goals, not promises. If one is missed, report the real number and ex
 |---|---|---|
 | R1 | Output one heart rate every 2 s from an 8 s window, range 30-240 bpm | Unit test |
 | R2 | Classical method: MAE of 11 bpm or less, averaged over held-out subjects 6-15 | Evaluation report |
-| R3 | Classical method beats the naive spectral-peak baseline overall and while walking, on held-out subjects 6-15 | Evaluation report |
+| R3 | Classical method beats both baselines (naive spectral peak and training-set mean) overall and while walking, on held-out subjects 6-15 | Evaluation report |
 | R4 | ML model evaluated only on subjects it never saw | Split test |
 | R5 | Each estimate has a confidence score; error falls as low-confidence windows are rejected | Error vs coverage plot |
 | R6 | C and Python agree within 1 bpm on at least 99% of windows | Parity test |
