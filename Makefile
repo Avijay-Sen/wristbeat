@@ -1,5 +1,5 @@
 # Kept compatible with GNU Make 3.81, the version macOS ships.
-.PHONY: setup lint format test check data check-data baselines reproduce demo
+.PHONY: setup lint format test check data check-data baselines tune classical held-out reproduce demo
 
 setup:
 	uv sync --locked
@@ -26,6 +26,17 @@ check-data:
 
 baselines:
 	uv run --locked wristbeat baselines
+
+# One BLAS thread per worker process, so the machine is not oversubscribed.
+tune:
+	OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 uv run --locked wristbeat tune
+
+classical:
+	uv run --locked wristbeat classical
+
+# Scores subjects 6-15. Run once, after the parameters are frozen and approved.
+held-out:
+	uv run --locked wristbeat held-out $(if $(APPROVED),--approved)
 
 # Planned targets fail loudly so they cannot be mistaken for working ones.
 reproduce:

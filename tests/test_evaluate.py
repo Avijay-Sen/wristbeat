@@ -1,7 +1,13 @@
 import numpy as np
 import pytest
 
-from wristbeat.evaluate import Scored, bland_altman, check_subjects_allowed, summarize
+from wristbeat.evaluate import (
+    Scored,
+    bland_altman,
+    check_subjects_allowed,
+    coverage_curve,
+    summarize,
+)
 
 
 def scored(reference, error, activity):
@@ -59,3 +65,25 @@ def test_held_out_subjects_are_refused_before_the_freeze():
     check_subjects_allowed([1, 5])
     with pytest.raises(ValueError, match="held-out"):
         check_subjects_allowed([5, 6])
+
+
+def test_held_out_subjects_need_explicit_approval():
+    check_subjects_allowed([6, 15], approved=True)
+
+
+def test_coverage_curve_drops_the_least_confident_windows():
+    reference = np.full(10, 70.0)
+    error = np.arange(10.0)
+    data = {1: Scored(reference + error, reference, np.ones(10), confidence=1 - error / 10)}
+    curve = coverage_curve(data)
+    assert curve[0] == {"coverage": 1.0, "mae": 4.5, "subjects": 1, "lowest_subject_coverage": 1.0}
+    assert curve[2]["coverage"] == pytest.approx(0.8)
+    assert curve[2]["mae"] == pytest.approx(3.5)
+
+
+def test_confidence_interval_reflects_differences_between_subjects():
+    same = {s: scored([70] * 5, 4, [1] * 5) for s in range(1, 6)}
+    assert summarize(same)["mae_ci95"] == [4, 4]
+    varied = {s: scored([70] * 5, s, [1] * 5) for s in range(1, 6)}
+    low, high = summarize(varied)["mae_ci95"]
+    assert 1 <= low < 3 < high <= 5

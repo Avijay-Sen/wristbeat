@@ -148,11 +148,11 @@ def activity_figure(methods: dict, path: Path) -> None:
     names = list(next(iter(methods.values()))["per_activity"])
     with plt.rc_context(STYLE | {"axes.grid.axis": "x"}):
         fig, ax = plt.subplots(figsize=(8, 6), layout="constrained")
-        height = 0.36
+        height = 0.8 / len(methods) - 0.04
         for i, ((method, result), color) in enumerate(
-            zip(methods.items(), (BLUE, ORANGE), strict=False)
+            zip(methods.items(), (BLUE, ORANGE, AQUA), strict=False)
         ):
-            y = np.arange(len(names)) + (i - 0.5) * (height + 0.04)
+            y = np.arange(len(names)) + (i - (len(methods) - 1) / 2) * (height + 0.04)
             values = [result["per_activity"][a]["mae"] for a in names]
             ax.barh(y, values, height, color=color, label=method)
             for yi, v in zip(y, values, strict=True):
@@ -160,8 +160,46 @@ def activity_figure(methods: dict, path: Path) -> None:
         ax.set_yticks(range(len(names)), [n.capitalize() for n in names])
         ax.invert_yaxis()
         ax.set_xlabel("Mean absolute error, bpm (average of subjects)")
-        ax.set_title("Baseline error by activity, tuning subjects", pad=28)
-        ax.legend(ncols=2, loc="lower left", bbox_to_anchor=(-0.01, 1))
+        ax.set_title("Error by activity", pad=28)
+        ax.legend(ncols=3, loc="lower left", bbox_to_anchor=(-0.01, 1))
+        _save(fig, path)
+
+
+def coverage_figure(curve: list[dict], path: Path) -> None:
+    with plt.rc_context(STYLE):
+        fig, ax = plt.subplots(figsize=(7, 4), layout="constrained")
+        x, y = [100 * p["coverage"] for p in curve], [p["mae"] for p in curve]
+        ax.plot(x, y, "o-", color=BLUE, ms=6)
+        for i in (0, 2):
+            ax.annotate(
+                f"{y[i]:.1f}", (x[i], y[i]), xytext=(0, 9), textcoords="offset points", ha="center"
+            )
+        ax.set_ylim(0, 1.2 * max(y))
+        ax.invert_xaxis()
+        ax.set_xlabel("Most confident windows kept, %")
+        ax.set_ylabel("Mean absolute error, bpm")
+        ax.set_title("Error as low-confidence windows are rejected")
+        _save(fig, path)
+
+
+def hard_case_figure(sweep: dict, distance: dict, path: Path) -> None:
+    """Error when motion is close to the pulse: synthetic on the left, real on the right."""
+    colors = {"Classical": BLUE, "No motion suppression": ORANGE, "No tracking": AQUA}
+    with plt.rc_context(STYLE):
+        fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.2), layout="constrained")
+        for method, color in colors.items():
+            left.plot(sweep["separation_bpm"], sweep["mae"][method], color=color, label=method)
+            y = [b["mae"][method] for b in distance["bins"]]
+            right.plot(range(len(y)), y, "o-", color=color, label=method)
+        left.set_title("Synthetic: motion as strong as the pulse")
+        left.set_xlabel("Step rate minus heart rate, bpm")
+        left.set_ylabel("Mean absolute error, bpm")
+        right.set_title("Real data while walking")
+        right.set_xticks(range(len(distance["bins"])), [b["label"] for b in distance["bins"]])
+        right.set_xlabel("Distance from strongest motion peak to heart rate, bpm")
+        for ax in (left, right):
+            ax.set_ylim(bottom=0)
+        right.legend(loc="upper left")
         _save(fig, path)
 
 

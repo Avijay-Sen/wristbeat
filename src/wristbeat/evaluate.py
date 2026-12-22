@@ -15,15 +15,17 @@ class Scored:
     estimate: np.ndarray
     reference: np.ndarray
     activity: np.ndarray
+    confidence: np.ndarray | None = None
 
     @property
     def error(self) -> np.ndarray:
         return self.estimate - self.reference
 
 
-def check_subjects_allowed(subjects: Iterable[int]) -> None:
+def check_subjects_allowed(subjects: Iterable[int], approved: bool = False) -> None:
     """Stop held-out subjects from being scored by accident before the Phase 3 freeze."""
-    if held_out := sorted(set(subjects) - set(TUNING_SUBJECTS)):
+    held_out = sorted(set(subjects) - set(TUNING_SUBJECTS))
+    if held_out and not approved:
         raise ValueError(f"subjects {held_out} are held-out until parameters are frozen")
 
 
@@ -40,10 +42,43 @@ def summarize(scored: dict[int, Scored]) -> dict:
     per_subject = {k: float(np.abs(s.error).mean()) for k, s in scored.items()}
     return {
         "mae": float(np.mean(list(per_subject.values()))),
+        "mae_ci95": _bootstrap_ci(np.array(list(per_subject.values()))),
         "mae_per_subject": per_subject,
         "per_activity": _per_activity(scored),
         "bland_altman": bland_altman([s.error for s in scored.values()]),
     }
+
+
+def _bootstrap_ci(per_subject: np.ndarray, draws: int = 10_000, seed: int = 0) -> list[float]:
+    """95% interval for the mean, resampling subjects because windows are not independent."""
+    rng = np.random.default_rng(seed)
+    means = rng.choice(per_subject, (draws, len(per_subject))).mean(axis=1)
+    return [float(x) for x in np.percentile(means, [2.5, 97.5])]
+
+
+def coverage_curve(scored: dict[int, Scored]) -> list[dict]:
+    """MAE when only the most confident share of windows is kept, from 100% down to 10%.
+
+    One confidence threshold applies to everyone, as on a real device, so some subjects lose
+    more windows than others. The lowest share kept for any subject is reported too.
+    """
+    confidence = np.sort(np.concatenate([s.confidence for s in scored.values()]))
+    curve = []
+    for percent in range(100, 0, -10):
+        threshold = confidence[round(len(confidence) * (1 - percent / 100))]
+        keep = [s.confidence >= threshold for s in scored.values()]
+        mae = [
+            np.abs(s.error[k]).mean() for s, k in zip(scored.values(), keep, strict=True) if k.any()
+        ]
+        curve.append(
+            {
+                "coverage": float(np.concatenate(keep).mean()),
+                "mae": float(np.mean(mae)),
+                "subjects": len(mae),
+                "lowest_subject_coverage": float(min(k.mean() for k in keep)),
+            }
+        )
+    return curve
 
 
 def _per_activity(scored: dict[int, Scored]) -> dict:
@@ -100,6 +135,8 @@ def markdown_table(methods: dict[str, dict]) -> str:
 
     text = "## Mean absolute error (bpm)\n\n" + header
     text += row("**Overall, mean of subjects**", [r["mae"] for r in results], "**{:.1f}**")
+    intervals = ["{:.1f} to {:.1f}".format(*r["mae_ci95"]) for r in results]
+    text += row("95% interval across subjects", intervals, "{}")
     for subject in results[0]["mae_per_subject"]:
         text += row(f"Subject {subject}", [r["mae_per_subject"][subject] for r in results])
     text += "\n## Mean absolute error by activity (bpm)\n\n" + header
@@ -115,4 +152,15 @@ def markdown_table(methods: dict[str, dict]) -> str:
     }
     for key, label in labels.items():
         text += row(label, [r["bland_altman"][key] for r in results], "{:+.1f}")
+    return text
+
+
+def coverage_table(curve: list[dict]) -> str:
+    text = "\n## Error when low-confidence windows are rejected\n\n"
+    text += "| Windows kept | MAE (bpm) | Lowest share kept for any subject |\n|---|---|---|\n"
+    for point in curve:
+        text += (
+            f"| {point['coverage']:.0%} | {point['mae']:.1f} "
+            f"| {point['lowest_subject_coverage']:.0%} |\n"
+        )
     return text
