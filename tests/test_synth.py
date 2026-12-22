@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from wristbeat.synth import ACC_FS, PPG_FS, synthesize
+from wristbeat.synth import synthesize
+from wristbeat.windows import ACC_FS, PPG_FS
 
 
 def peak_bpm(x, fs, low=30, high=240):

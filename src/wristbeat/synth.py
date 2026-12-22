@@ -8,10 +8,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-PPG_FS = 64
-ACC_FS = 32
-WINDOW_S = 8
-STEP_S = 2
+from wristbeat.windows import ACC_FS, PPG_FS, STEP_S, WINDOW_S
 
 # Relative harmonic amplitudes. A pulse is not a sine wave, so its spectrum has peaks at
 # multiples of the heart rate, which a tracker can mistake for the heart rate itself.
