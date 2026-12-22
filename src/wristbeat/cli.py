@@ -183,6 +183,14 @@ def classical(subjects=TUNING_SUBJECTS, approved: bool = False) -> None:
     print(table)
 
 
+def train_cnn() -> None:
+    from wristbeat.cnn import train_all
+
+    estimates, record = train_all(NPZ)
+    np.savez_compressed(RESULTS / "cnn_estimates.npz", **estimates)
+    _save_json("cnn_training", {"config": _config(SUBJECTS) | record})
+
+
 def held_out() -> None:
     classical(SUBJECTS[len(TUNING_SUBJECTS) :], approved=True)
 
@@ -211,6 +219,7 @@ def main() -> None:
         "tune": tune,
         "classical": classical,
         "held-out": held_out,
+        "train-cnn": train_cnn,
     }
     parser.add_argument("command", choices=commands)
     parser.add_argument(
