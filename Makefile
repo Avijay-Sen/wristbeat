@@ -1,5 +1,5 @@
 # Kept compatible with GNU Make 3.81, the version macOS ships.
-.PHONY: setup lint format test check data reproduce demo
+.PHONY: setup lint format test check data check-data reproduce demo
 
 setup:
 	uv sync --locked
@@ -17,10 +17,14 @@ test:
 
 check: lint test
 
-# Planned targets fail loudly so they cannot be mistaken for working ones.
+# Downloads 2.7 GB the first time; needs about 6 GB of disk.
 data:
-	@echo "make data: not implemented yet (Phase 1)" >&2; exit 1
+	uv run --locked wristbeat data
 
+check-data:
+	uv run --locked wristbeat check-data
+
+# Planned targets fail loudly so they cannot be mistaken for working ones.
 reproduce:
 	@echo "make reproduce: not implemented yet (Phase 6)" >&2; exit 1
 

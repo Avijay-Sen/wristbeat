@@ -8,13 +8,16 @@ license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Avijay Sen" }]
 dependencies = [
+    "matplotlib>=3.11.2",
     "numpy>=2.4.6",
     "scipy>=1.17.1",
 ]
 
+[project.scripts]
+wristbeat = "wristbeat.cli:main"
+
 [dependency-groups]
 dev = [
-    "matplotlib>=3.11.2",
     "pytest>=8",
     "ruff>=0.8",
 ]
