@@ -1,0 +1,150 @@
+{
+  "config": {
+    "archive_sha256": "5772387956e34e2e2dc4c2ddbeb98cb70569d5112fa4c13ee98a17680b84a1f3",
+    "subjects": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "settings_tried": 1080,
+  "grid": {
+    "tilt": [
+      1.0,
+      1.25,
+      1.5,
+      1.75
+    ],
+    "suppression": [
+      0.0,
+      1.0,
+      2.0,
+      3.0,
+      4.5
+    ],
+    "harmonic": [
+      0.5,
+      0.75,
+      1.0
+    ],
+    "sharpness": [
+      1.0,
+      1.5,
+      2.5
+    ],
+    "drift_bpm": [
+      1.5,
+      2.5,
+      4.0
+    ],
+    "restart": [
+      1e-05,
+      0.001
+    ]
+  },
+  "best_params": {
+    "tilt": 1.5,
+    "suppression": 2.0,
+    "harmonic": 0.75,
+    "sharpness": 1.0,
+    "drift_bpm": 2.5,
+    "restart": 1e-05
+  },
+  "best_mae": 4.5239806960053475,
+  "ablations": {
+    "No motion suppression": {
+      "mae": 5.069556795737458,
+      "params": {
+        "tilt": 1.0,
+        "suppression": 0.0,
+        "harmonic": 0.5,
+        "sharpness": 1.0,
+        "drift_bpm": 2.5,
+        "restart": 1e-05
+      }
+    },
+    "No tracking": {
+      "mae": 13.166032422447936,
+      "params": {
+        "tilt": 1.25,
+        "suppression": 1.0,
+        "harmonic": 1.0,
+        "sharpness": 1.0,
+        "drift_bpm": 1.5,
+        "restart": 1e-05
+      }
+    },
+    "Neither": {
+      "mae": 13.379049127121686,
+      "params": {
+        "tilt": 1.0,
+        "suppression": 0.0,
+        "harmonic": 0.75,
+        "sharpness": 1.0,
+        "drift_bpm": 1.5,
+        "restart": 1e-05
+      }
+    }
+  },
+  "settings_within_0_5_bpm_of_best": 95,
+  "left_out": {
+    "1": {
+      "mae": 5.70467859577666,
+      "params": {
+        "tilt": 1.25,
+        "suppression": 1.0,
+        "harmonic": 0.5,
+        "sharpness": 1.0,
+        "drift_bpm": 2.5,
+        "restart": 1e-05
+      }
+    },
+    "2": {
+      "mae": 4.66808526361879,
+      "params": {
+        "tilt": 1.5,
+        "suppression": 3.0,
+        "harmonic": 0.5,
+        "sharpness": 1.0,
+        "drift_bpm": 2.5,
+        "restart": 1e-05
+      }
+    },
+    "3": {
+      "mae": 3.717711630247976,
+      "params": {
+        "tilt": 1.5,
+        "suppression": 2.0,
+        "harmonic": 0.75,
+        "sharpness": 1.0,
+        "drift_bpm": 2.5,
+        "restart": 1e-05
+      }
+    },
+    "4": {
+      "mae": 7.441119803623994,
+      "params": {
+        "tilt": 1.5,
+        "suppression": 2.0,
+        "harmonic": 1.0,
+        "sharpness": 1.0,
+        "drift_bpm": 4.0,
+        "restart": 1e-05
+      }
+    },
+    "5": {
+      "mae": 2.0226844713766803,
+      "params": {
+        "tilt": 1.5,
+        "suppression": 2.0,
+        "harmonic": 0.75,
+        "sharpness": 1.0,
+        "drift_bpm": 2.5,
+        "restart": 1e-05
+      }
+    }
+  },
+  "left_out_mae": 4.710855952928821
+}

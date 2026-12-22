@@ -101,7 +101,7 @@ wristbeat/
 1. Take 8 s windows: 512 PPG samples at 64 Hz, 256 acceleration samples at 32 Hz. No resampling is needed (step 3).
 2. Band-pass 0.5-4 Hz (30-240 bpm) and normalize, inside each window only, so no future samples are used.
 3. Hann window, zero-pad PPG to 4096 points and acceleration to 2048 (same bin spacing), FFT. Raw resolution at 512 samples is 7.5 bpm, so padding plus peak interpolation is needed to place the peak precisely. Padding does not separate close peaks: the Hann main lobe is about 30 bpm wide.
-4. Compute acceleration spectra and attenuate matching peaks in the PPG spectrum.
+4. Compute acceleration spectra and attenuate matching peaks in the PPG spectrum. `docs/design.md` has the method as built.
 5. Track the peak over time, limiting implausible jumps. Use past data only, because a watch cannot see the future.
 6. Derive confidence from peak dominance and overlap with motion.
 

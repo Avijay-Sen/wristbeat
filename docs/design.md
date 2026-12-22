@@ -49,11 +49,53 @@ the true rate.
 requires beating both baselines, overall and while walking. For subjects 6-15 the training mean
 is the average of subjects 1-5.
 
+## Phase 3: classical method
+
+Code: `src/wristbeat/classical.py`. For each 8 s window:
+
+1. **Spectra** of PPG and acceleration (Hann window, zero-padded to 64 s). Keeping only the
+   30-240 bpm bins is the band-pass; a separate filter would add edge effects to a short window.
+2. **Tilt.** Multiply by frequency to the power 1.5, because slow drift dominates wrist PPG and
+   pulled the naive method far too low.
+3. **Suppress motion.** Divide the PPG spectrum by 1 + strength x acceleration spectrum.
+   Subtraction was tried first and did not help: it can erase the pulse completely.
+4. **Second harmonic.** Add part of the amplitude at twice each rate, which favors a true
+   pulse over a peak at twice its rate.
+5. **Track** a probability for every rate (a Bayes filter): spread it for plausible change,
+   then multiply by the new window's score. It uses past windows only.
+6. **Read out** the average rate within 5 bpm of the most likely one. **Confidence** is the
+   probability inside that range. Motion lowers it indirectly, by flattening the score.
+
+**Tuning.** Grid search over 1,080 settings on subjects 1-5 (`results/parameter_search.json`).
+Many settings score within 0.5 bpm of the best, so the result does not hang on exact values.
+Choosing parameters on four subjects and scoring the fifth gives nearly the same error.
+The motion level for half-strength suppression, the score floor and the 5 bpm read-out range
+were set by hand and not searched.
+
+**Checks for leakage.** The method never receives reference heart rates. Cutting off future
+windows leaves earlier outputs unchanged (tested). In one-off checks on an early version,
+scoring against another subject's labels gave about 26 bpm error and random spectra about 64.
+
+**What each part adds.** Ablations are retuned, because borrowing the full method's parameters
+exaggerated the value of suppression several times over. Tracking does most of the work.
+Suppression adds little overall, matters most while walking, and is slightly worse on stairs.
+
+**Known weaknesses**
+
+- **Motion within about 10 bpm of the pulse.** Suppression weakens the pulse itself. On real
+  walking data, windows with motion within 5 bpm are worse with suppression than without. In
+  the harsher synthetic test, where motion never stops and there is no earlier history, the
+  estimate can lock onto twice the heart rate (`results/figures/hard_case.png`).
+- **Lost tracks recover slowly**, because restarts are rare.
+- **High heart rates read low** when the track lags a fast rise, as on stairs.
+- **One confidence threshold rejects some people's windows far more than others'.**
+
+Confidence intervals resample subjects, not windows, because neighboring windows overlap.
+
 ## Open questions
 
 | Phase | Question | Suggestion |
 |---|---|---|
-| 3 | Overlapping windows are not independent | Confidence intervals across subjects |
 | 4 | CNN trains on 14 subjects per fold, classical tunes on 5 | Compare on 6-15 and disclose, or also train a CNN on 1-5 |
 | 5 | A 4096-point real KISS FFT may exceed 64 KB with its buffers (estimate) | 2048 points, or compute only the heart rate band |
 | 5 | One tracking mismatch can persist across windows | Test C/Python parity with and without tracking |

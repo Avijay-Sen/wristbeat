@@ -35,4 +35,6 @@ measured results, then stop for review.
 - `make check` runs lint and tests
 - `make data` downloads and converts the dataset; `make check-data` checks it
 - `make baselines` scores the two baselines on tuning subjects
+- `make tune` repeats the parameter search; `make classical` scores the frozen method on tuning subjects
+- `make held-out APPROVED=1` scores subjects 6-15. Only with the user's explicit approval.
 - `make format` fixes formatting

@@ -8,19 +8,21 @@
       4,
       5
     ],
-    "group": "tuning",
     "window_s": 8,
     "step_s": 2,
     "range_bpm": [
       30,
       240
     ],
-    "zero_pad_s": 64,
-    "training_mean": "mean of the other listed subjects, each weighted equally"
+    "zero_pad_s": 64
   },
   "methods": {
     "Naive spectral peak": {
       "mae": 23.100025610906368,
+      "mae_ci95": [
+        15.282302339091478,
+        34.46597621635413
+      ],
       "mae_per_subject": {
         "1": 13.246481508915542,
         "2": 15.222974300481825,
@@ -85,6 +87,10 @@
     },
     "Training-set mean": {
       "mae": 21.10214143435533,
+      "mae_ci95": [
+        12.514592639972049,
+        32.40873473559101
+      ],
       "mae_per_subject": {
         "1": 24.207886418415907,
         "2": 15.468530596494068,
