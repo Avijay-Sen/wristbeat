@@ -1,0 +1,656 @@
+{
+  "config": {
+    "archive_sha256": "5772387956e34e2e2dc4c2ddbeb98cb70569d5112fa4c13ee98a17680b84a1f3",
+    "timing_subjects": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lags_s": [
+      -20.0,
+      20.0,
+      0.5
+    ]
+  },
+  "total_windows": 64697,
+  "all_counts_match": true,
+  "subjects": {
+    "1": {
+      "seconds": {
+        "ppg": 9212.0,
+        "acc": 9212.0,
+        "activity": 9212.0,
+        "ecg": 9212.0
+      },
+      "windows": {
+        "ppg": 4603,
+        "acc": 4603,
+        "activity": 4603,
+        "ecg": 4603
+      },
+      "labels": 4603,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        41.86246685820639,
+        150.15457212632637
+      ],
+      "windows_per_activity": {
+        "transition": 1141,
+        "sitting": 349,
+        "stairs": 143,
+        "table soccer": 172,
+        "cycling": 205,
+        "driving": 444,
+        "lunch": 1178,
+        "walking": 377,
+        "working": 594
+      },
+      "mixed_windows": 52,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.4281132820154763,
+        "p99_abs_diff_bpm": 2.423928267203042,
+        "max_abs_diff_bpm": 9.426324787632986,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      },
+      "timing": {
+        "lowest_error_lag_s": 2.5,
+        "median_error_at_zero_lag_bpm": 1.1628241298873974,
+        "median_error_at_best_lag_bpm": 0.9871412173059397,
+        "ppg_delay_from_beats_s": 1.35,
+        "wrist_motion_delay_s": 0.28125
+      }
+    },
+    "2": {
+      "seconds": {
+        "ppg": 8205.0,
+        "acc": 8205.0,
+        "activity": 8205.0,
+        "ecg": 8205.0
+      },
+      "windows": {
+        "ppg": 4099,
+        "acc": 4099,
+        "activity": 4099,
+        "ecg": 4099
+      },
+      "labels": 4099,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        56.855197266880815,
+        149.24818267188235
+      ],
+      "windows_per_activity": {
+        "transition": 1260,
+        "sitting": 300,
+        "stairs": 133,
+        "table soccer": 152,
+        "cycling": 194,
+        "driving": 460,
+        "lunch": 610,
+        "walking": 345,
+        "working": 645
+      },
+      "mixed_windows": 60,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.3484655091943329,
+        "p99_abs_diff_bpm": 1.8896461370485123,
+        "max_abs_diff_bpm": 2.9534114274452747,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      },
+      "timing": {
+        "lowest_error_lag_s": 2.0,
+        "median_error_at_zero_lag_bpm": 1.1881311414068811,
+        "median_error_at_best_lag_bpm": 0.787603245501721,
+        "ppg_delay_from_beats_s": 1.4,
+        "wrist_motion_delay_s": 0.15625
+      }
+    },
+    "3": {
+      "seconds": {
+        "ppg": 8741.0,
+        "acc": 8741.0,
+        "activity": 8741.0,
+        "ecg": 8741.0
+      },
+      "windows": {
+        "ppg": 4367,
+        "acc": 4367,
+        "activity": 4367,
+        "ecg": 4367
+      },
+      "labels": 4367,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        44.468145888078794,
+        148.7173236712435
+      ],
+      "windows_per_activity": {
+        "transition": 1005,
+        "sitting": 300,
+        "stairs": 218,
+        "table soccer": 146,
+        "cycling": 189,
+        "driving": 455,
+        "lunch": 1080,
+        "walking": 369,
+        "working": 605
+      },
+      "mixed_windows": 60,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.32531977253807365,
+        "p99_abs_diff_bpm": 1.991023208602998,
+        "max_abs_diff_bpm": 3.394704940298439,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      },
+      "timing": {
+        "lowest_error_lag_s": 2.0,
+        "median_error_at_zero_lag_bpm": 0.9982319627739571,
+        "median_error_at_best_lag_bpm": 0.8081875740170545,
+        "ppg_delay_from_beats_s": 1.15,
+        "wrist_motion_delay_s": 0.0
+      }
+    },
+    "4": {
+      "seconds": {
+        "ppg": 9150.0,
+        "acc": 9150.0,
+        "activity": 9150.0,
+        "ecg": 9150.0
+      },
+      "windows": {
+        "ppg": 4572,
+        "acc": 4572,
+        "activity": 4572,
+        "ecg": 4572
+      },
+      "labels": 4572,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        56.15567233290485,
+        131.9903148339059
+      ],
+      "windows_per_activity": {
+        "transition": 1260,
+        "sitting": 284,
+        "stairs": 261,
+        "table soccer": 163,
+        "cycling": 237,
+        "driving": 503,
+        "lunch": 948,
+        "walking": 297,
+        "working": 619
+      },
+      "mixed_windows": 51,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.3305441797505756,
+        "p99_abs_diff_bpm": 1.7926611122720806,
+        "max_abs_diff_bpm": 3.8181655371883636,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      },
+      "timing": {
+        "lowest_error_lag_s": 1.5,
+        "median_error_at_zero_lag_bpm": 1.4913277863501726,
+        "median_error_at_best_lag_bpm": 1.1057060660359888,
+        "ppg_delay_from_beats_s": 1.4,
+        "wrist_motion_delay_s": 0.03125
+      }
+    },
+    "5": {
+      "seconds": {
+        "ppg": 9305.0,
+        "acc": 9305.0,
+        "activity": 9305.0,
+        "ecg": 9305.0
+      },
+      "windows": {
+        "ppg": 4649,
+        "acc": 4649,
+        "activity": 4649,
+        "ecg": 4649
+      },
+      "labels": 4649,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        82.46631834030379,
+        187.01542534324474
+      ],
+      "windows_per_activity": {
+        "transition": 1287,
+        "sitting": 300,
+        "stairs": 232,
+        "table soccer": 144,
+        "cycling": 215,
+        "driving": 415,
+        "lunch": 1127,
+        "walking": 295,
+        "working": 634
+      },
+      "mixed_windows": 52,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.13117713665954492,
+        "p99_abs_diff_bpm": 0.8072362832786366,
+        "max_abs_diff_bpm": 6.100207579455983,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 1
+      },
+      "timing": {
+        "lowest_error_lag_s": 1.5,
+        "median_error_at_zero_lag_bpm": 0.9064719549424609,
+        "median_error_at_best_lag_bpm": 0.7706994600475525,
+        "ppg_delay_from_beats_s": 1.3,
+        "wrist_motion_delay_s": 0.09375
+      }
+    },
+    "6": {
+      "seconds": {
+        "ppg": 5250.0,
+        "acc": 5250.0,
+        "activity": 5250.0,
+        "ecg": 5250.0
+      },
+      "windows": {
+        "ppg": 2622,
+        "acc": 2622,
+        "activity": 2622,
+        "ecg": 2622
+      },
+      "labels": 2622,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        76.8501220258294,
+        174.31564303618154
+      ],
+      "windows_per_activity": {
+        "transition": 1145,
+        "sitting": 317,
+        "stairs": 215,
+        "table soccer": 155,
+        "cycling": 266,
+        "driving": 524,
+        "lunch": 0,
+        "walking": 0,
+        "working": 0
+      },
+      "mixed_windows": 40,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.2555099687541538,
+        "p99_abs_diff_bpm": 1.917472849970135,
+        "max_abs_diff_bpm": 4.248631548835945,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 9
+      }
+    },
+    "7": {
+      "seconds": {
+        "ppg": 9343.0,
+        "acc": 9343.0,
+        "activity": 9343.0,
+        "ecg": 9343.0
+      },
+      "windows": {
+        "ppg": 4668,
+        "acc": 4668,
+        "activity": 4668,
+        "ecg": 4668
+      },
+      "labels": 4668,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        48.63469322902146,
+        152.9134108074917
+      ],
+      "windows_per_activity": {
+        "transition": 1095,
+        "sitting": 309,
+        "stairs": 203,
+        "table soccer": 137,
+        "cycling": 251,
+        "driving": 518,
+        "lunch": 1212,
+        "walking": 355,
+        "working": 588
+      },
+      "mixed_windows": 61,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.4497522049632855,
+        "p99_abs_diff_bpm": 2.3752317829336316,
+        "max_abs_diff_bpm": 15.528674183798756,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      }
+    },
+    "8": {
+      "seconds": {
+        "ppg": 8080.0,
+        "acc": 8080.0,
+        "activity": 8080.0,
+        "ecg": 8080.0
+      },
+      "windows": {
+        "ppg": 4037,
+        "acc": 4037,
+        "activity": 4037,
+        "ecg": 4037
+      },
+      "labels": 4037,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        45.39897531222827,
+        115.50274169251261
+      ],
+      "windows_per_activity": {
+        "transition": 1042,
+        "sitting": 300,
+        "stairs": 206,
+        "table soccer": 161,
+        "cycling": 209,
+        "driving": 384,
+        "lunch": 900,
+        "walking": 240,
+        "working": 595
+      },
+      "mixed_windows": 51,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.6352695572116877,
+        "p99_abs_diff_bpm": 4.7182469507915235,
+        "max_abs_diff_bpm": 7.159697275180534,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      }
+    },
+    "9": {
+      "seconds": {
+        "ppg": 8560.0,
+        "acc": 8560.0,
+        "activity": 8560.0,
+        "ecg": 8560.0
+      },
+      "windows": {
+        "ppg": 4277,
+        "acc": 4277,
+        "activity": 4277,
+        "ecg": 4277
+      },
+      "labels": 4277,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        54.846064035949986,
+        154.2772295091929
+      ],
+      "windows_per_activity": {
+        "transition": 1001,
+        "sitting": 300,
+        "stairs": 241,
+        "table soccer": 142,
+        "cycling": 277,
+        "driving": 478,
+        "lunch": 921,
+        "walking": 295,
+        "working": 622
+      },
+      "mixed_windows": 60,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.2395935638193632,
+        "p99_abs_diff_bpm": 1.288491090249857,
+        "max_abs_diff_bpm": 15.444449879243251,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 1
+      }
+    },
+    "10": {
+      "seconds": {
+        "ppg": 10648.0,
+        "acc": 10648.0,
+        "activity": 10648.0,
+        "ecg": 10648.0
+      },
+      "windows": {
+        "ppg": 5321,
+        "acc": 5321,
+        "activity": 5321,
+        "ecg": 5321
+      },
+      "labels": 5321,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        56.35416665346087,
+        146.37285154664863
+      ],
+      "windows_per_activity": {
+        "transition": 1772,
+        "sitting": 298,
+        "stairs": 233,
+        "table soccer": 152,
+        "cycling": 243,
+        "driving": 468,
+        "lunch": 1042,
+        "walking": 541,
+        "working": 572
+      },
+      "mixed_windows": 51,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.25908319245693656,
+        "p99_abs_diff_bpm": 3.7177542866348445,
+        "max_abs_diff_bpm": 22.39406778280494,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 19
+      }
+    },
+    "11": {
+      "seconds": {
+        "ppg": 9048.0,
+        "acc": 9048.0,
+        "activity": 9048.0,
+        "ecg": 9048.0
+      },
+      "windows": {
+        "ppg": 4521,
+        "acc": 4521,
+        "activity": 4521,
+        "ecg": 4521
+      },
+      "labels": 4521,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        54.70648694423327,
+        171.0850537502389
+      ],
+      "windows_per_activity": {
+        "transition": 1014,
+        "sitting": 300,
+        "stairs": 228,
+        "table soccer": 162,
+        "cycling": 245,
+        "driving": 430,
+        "lunch": 1205,
+        "walking": 327,
+        "working": 610
+      },
+      "mixed_windows": 61,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.277104447555236,
+        "p99_abs_diff_bpm": 1.6071373108447904,
+        "max_abs_diff_bpm": 2.77045098554224,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      }
+    },
+    "12": {
+      "seconds": {
+        "ppg": 7914.0,
+        "acc": 7914.0,
+        "activity": 7914.0,
+        "ecg": 7914.0
+      },
+      "windows": {
+        "ppg": 3954,
+        "acc": 3954,
+        "activity": 3954,
+        "ecg": 3954
+      },
+      "labels": 3954,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        41.690850590164075,
+        120.53887105563355
+      ],
+      "windows_per_activity": {
+        "transition": 994,
+        "sitting": 301,
+        "stairs": 242,
+        "table soccer": 140,
+        "cycling": 240,
+        "driving": 445,
+        "lunch": 730,
+        "walking": 265,
+        "working": 597
+      },
+      "mixed_windows": 60,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.25714260168358616,
+        "p99_abs_diff_bpm": 1.3424593792968689,
+        "max_abs_diff_bpm": 13.490969663907023,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      }
+    },
+    "13": {
+      "seconds": {
+        "ppg": 9136.0,
+        "acc": 9136.0,
+        "activity": 9136.0,
+        "ecg": 9136.0
+      },
+      "windows": {
+        "ppg": 4565,
+        "acc": 4565,
+        "activity": 4565,
+        "ecg": 4565
+      },
+      "labels": 4565,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        46.045424856503125,
+        159.098442344855
+      ],
+      "windows_per_activity": {
+        "transition": 1191,
+        "sitting": 302,
+        "stairs": 248,
+        "table soccer": 145,
+        "cycling": 249,
+        "driving": 449,
+        "lunch": 1014,
+        "walking": 355,
+        "working": 612
+      },
+      "mixed_windows": 60,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.3497745083391489,
+        "p99_abs_diff_bpm": 1.8192882856129562,
+        "max_abs_diff_bpm": 3.030084730699997,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      }
+    },
+    "14": {
+      "seconds": {
+        "ppg": 8958.0,
+        "acc": 8958.0,
+        "activity": 8958.0,
+        "ecg": 8958.0
+      },
+      "windows": {
+        "ppg": 4476,
+        "acc": 4476,
+        "activity": 4476,
+        "ecg": 4476
+      },
+      "labels": 4476,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        56.70077792765566,
+        162.40898035059837
+      ],
+      "windows_per_activity": {
+        "transition": 1282,
+        "sitting": 303,
+        "stairs": 227,
+        "table soccer": 162,
+        "cycling": 250,
+        "driving": 477,
+        "lunch": 866,
+        "walking": 307,
+        "working": 602
+      },
+      "mixed_windows": 51,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.4922568118462165,
+        "p99_abs_diff_bpm": 5.029174937325308,
+        "max_abs_diff_bpm": 15.978597835028438,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 11
+      }
+    },
+    "15": {
+      "seconds": {
+        "ppg": 7939.0,
+        "acc": 7939.0,
+        "activity": 7939.0,
+        "ecg": 7939.0
+      },
+      "windows": {
+        "ppg": 3966,
+        "acc": 3966,
+        "activity": 3966,
+        "ecg": 3966
+      },
+      "labels": 3966,
+      "counts_match": true,
+      "non_finite_values": 0,
+      "label_range_bpm": [
+        42.16888718618076,
+        138.50283516411068
+      ],
+      "windows_per_activity": {
+        "transition": 1026,
+        "sitting": 306,
+        "stairs": 209,
+        "table soccer": 177,
+        "cycling": 203,
+        "driving": 393,
+        "lunch": 721,
+        "walking": 329,
+        "working": 602
+      },
+      "mixed_windows": 61,
+      "labels_vs_rpeaks": {
+        "mean_abs_diff_bpm": 0.2936382434301909,
+        "p99_abs_diff_bpm": 1.7210391186558087,
+        "max_abs_diff_bpm": 6.18622383426019,
+        "windows_without_beats": 0,
+        "implausible_rpeak_intervals": 0
+      }
+    }
+  }
+}

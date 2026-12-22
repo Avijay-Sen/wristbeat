@@ -19,6 +19,12 @@
    resampling.
 7. **"Overall" includes transitions.** They are also reported as their own row.
 
+## Phase 1 decisions
+
+- **Labels are not shifted** to correct the PPG delay of about 1.3 s (see `docs/data.md`).
+- **The demo should not call BVP "raw".** It appears to be processed inside the wristband.
+- **Held-out walking results cover nine people.** Subject 6 has no walking data.
+
 ## Open questions
 
 | Phase | Question | Suggestion |

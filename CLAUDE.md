@@ -33,4 +33,5 @@ measured results, then stop for review.
 ## Commands
 - `make setup` installs the locked environment
 - `make check` runs lint and tests
+- `make data` downloads and converts the dataset; `make check-data` checks it
 - `make format` fixes formatting

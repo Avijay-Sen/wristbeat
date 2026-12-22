@@ -1,4 +1,4 @@
 # Results
 
 Committed metrics (JSON) and figures go here, each saved with its configuration.
-There are no results yet.
+`data_checks.json` and `figures/` come from `make check-data`. There are no accuracy results yet.
