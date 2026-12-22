@@ -56,6 +56,24 @@ def _bootstrap_ci(per_subject: np.ndarray, draws: int = 10_000, seed: int = 0) -
     return [float(x) for x in np.percentile(means, [2.5, 97.5])]
 
 
+def advantage(method: dict, baseline: dict) -> dict:
+    """How much lower a method's error is than a baseline's, compared person by person."""
+    out = {}
+    pairs = {"overall": (method, baseline)}
+    if "walking" in method["per_activity"]:
+        pairs["walking"] = (method["per_activity"]["walking"], baseline["per_activity"]["walking"])
+    for name, (ours, theirs) in pairs.items():
+        ours, theirs = ours["mae_per_subject"], theirs["mae_per_subject"]
+        gain = np.array([theirs[k] - ours[k] for k in ours])
+        out[name] = {
+            "mean_bpm": float(gain.mean()),
+            "ci95": _bootstrap_ci(gain),
+            "subjects_better": int((gain > 0).sum()),
+            "subjects": len(gain),
+        }
+    return out
+
+
 def coverage_curve(scored: dict[int, Scored]) -> list[dict]:
     """MAE when only the most confident share of windows is kept, from 100% down to 10%.
 
@@ -84,13 +102,15 @@ def coverage_curve(scored: dict[int, Scored]) -> list[dict]:
 def _per_activity(scored: dict[int, Scored]) -> dict:
     out = {}
     for code, name in ACTIVITIES.items():
-        errors = [np.abs(s.error[s.activity == code]) for s in scored.values()]
-        errors = [e for e in errors if len(e)]
+        by_subject = {k: np.abs(s.error[s.activity == code]) for k, s in scored.items()}
+        by_subject = {k: e for k, e in by_subject.items() if len(e)}
+        errors = list(by_subject.values())
         if errors:
             out[name] = {
                 "mae": float(np.mean([e.mean() for e in errors])),
                 "subjects": len(errors),
                 "windows": sum(map(len, errors)),
+                "mae_per_subject": {k: float(e.mean()) for k, e in by_subject.items()},
             }
     return out
 
@@ -163,4 +183,19 @@ def coverage_table(curve: list[dict]) -> str:
             f"| {point['coverage']:.0%} | {point['mae']:.1f} "
             f"| {point['lowest_subject_coverage']:.0%} |\n"
         )
+    return text
+
+
+def advantage_table(advantages: dict[str, dict]) -> str:
+    text = "\n## How much lower the classical method's error is (bpm)\n\n"
+    text += (
+        "| Compared with | Where | Mean | 95% interval | Subjects better |\n|---|---|---|---|---|\n"
+    )
+    for baseline, places in advantages.items():
+        for place, r in places.items():
+            low, high = r["ci95"]
+            text += (
+                f"| {baseline} | {place.capitalize()} | {r['mean_bpm']:.1f} "
+                f"| {low:.1f} to {high:.1f} | {r['subjects_better']} of {r['subjects']} |\n"
+            )
     return text

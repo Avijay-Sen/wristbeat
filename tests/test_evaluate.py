@@ -3,6 +3,7 @@ import pytest
 
 from wristbeat.evaluate import (
     Scored,
+    advantage,
     bland_altman,
     check_subjects_allowed,
     coverage_curve,
@@ -29,8 +30,14 @@ def test_activity_mae_averages_only_subjects_who_did_it():
             2: scored([70, 70], [4, 4], [1, 1]),
         }
     )
-    assert result["per_activity"]["sitting"] == {"mae": 3, "subjects": 2, "windows": 4}
-    assert result["per_activity"]["walking"] == {"mae": 9, "subjects": 1, "windows": 1}
+    assert result["per_activity"]["sitting"] == {
+        "mae": 3,
+        "subjects": 2,
+        "windows": 4,
+        "mae_per_subject": {1: 2, 2: 4},
+    }
+    assert result["per_activity"]["walking"]["mae"] == 9
+    assert result["per_activity"]["walking"]["subjects"] == 1
     assert "cycling" not in result["per_activity"]
 
 
@@ -87,3 +94,12 @@ def test_confidence_interval_reflects_differences_between_subjects():
     varied = {s: scored([70] * 5, s, [1] * 5) for s in range(1, 6)}
     low, high = summarize(varied)["mae_ci95"]
     assert 1 <= low < 3 < high <= 5
+
+
+def test_advantage_is_baseline_error_minus_method_error():
+    ours = summarize({1: scored([70, 70], 2, [1, 7]), 2: scored([70, 70], 9, [1, 7])})
+    base = summarize({1: scored([70, 70], 10, [1, 7]), 2: scored([70, 70], 5, [1, 7])})
+    result = advantage(ours, base)
+    assert result["overall"]["mean_bpm"] == 2
+    assert result["walking"]["subjects_better"] == 1
+    assert result["walking"]["subjects"] == 2

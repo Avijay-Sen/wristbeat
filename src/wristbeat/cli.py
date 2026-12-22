@@ -13,6 +13,8 @@ from wristbeat.data import ARCHIVE_SHA256, SUBJECTS, TUNING_SUBJECTS, convert, l
 from wristbeat.download import URL, download
 from wristbeat.dsp import MAX_BPM, MIN_BPM, PAD_S
 from wristbeat.evaluate import (
+    advantage,
+    advantage_table,
     check_subjects_allowed,
     coverage_curve,
     coverage_table,
@@ -141,6 +143,10 @@ def classical(subjects=TUNING_SUBJECTS, approved: bool = False) -> None:
     scored["Training-set mean"] = score_training_mean(recordings, training)
     methods = {method: summarize(by_subject) for method, by_subject in scored.items()}
 
+    advantages = {
+        baseline: advantage(methods["Classical"], methods[baseline])
+        for baseline in ("Naive spectral peak", "Training-set mean")
+    }
     coverage = coverage_curve(scored["Classical"])
     distance = error_by_motion_distance(recordings, scored)
     report = {
@@ -150,6 +156,7 @@ def classical(subjects=TUNING_SUBJECTS, approved: bool = False) -> None:
             "ablation_params": {k: vars(v["params"]) for k, v in ABLATIONS.items() if v},
         },
         "methods": methods,
+        "advantage": advantages,
         "coverage": coverage,
         "error_by_distance_to_motion": distance,
     }
@@ -157,7 +164,7 @@ def classical(subjects=TUNING_SUBJECTS, approved: bool = False) -> None:
         report["synthetic_separation_sweep"] = synthetic_sweep()
     _save_json(name, report)
 
-    table = markdown_table(methods) + coverage_table(coverage)
+    table = markdown_table(methods) + advantage_table(advantages) + coverage_table(coverage)
     command = "make held-out" if held_out else "make classical"
     title = f"Classical method on {'held-out' if held_out else 'tuning'} subjects"
     note = "" if held_out else "Parameters were chosen on these subjects, so this is optimistic. "
