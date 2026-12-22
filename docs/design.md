@@ -92,6 +92,39 @@ Suppression adds little overall, matters most while walking, and is slightly wor
 
 Confidence intervals resample subjects, not windows, because neighboring windows overlap.
 
+## Phase 3: held-out results
+
+Subjects 6-15 were scored with the parameters frozen in commit `4a2170c`. The run was repeated
+once to add person-by-person comparisons to the report; every earlier number was identical. A
+separate implementation gave the same errors. Full tables: `results/classical_heldout.md`.
+
+| Requirement | Result on subjects 6-15 | Status |
+|---|---|---|
+| R1 output every 2 s, 30-240 bpm | Unit test | Met |
+| R2 MAE of 11 bpm or less | 5.3 bpm (95% interval 4.0 to 6.6) | Met |
+| R3 beats both baselines overall | 5.3 against 18.1 and 18.7 | Met |
+| R3 beats both baselines while walking | 10.9 against 29.4 and 14.3 | Met on average, not secure |
+| R5 lower error at 80% coverage | 3.9 against 5.3 bpm | Met |
+
+**The walking result is weaker than the tuning subjects suggested** (10.9 against 2.9 bpm). The
+advantage over guessing the mean is 3.4 bpm with an interval of -7.7 to 13.0, and three of nine
+people did better with the guess. Motion within 5 bpm of the pulse was also more common: about
+10% of walking windows, against 4% in the tuning subjects.
+
+**Two people were tracked at the wrong rate for minutes** (one-off analysis):
+
+- **Subject 12, sitting:** estimated at about 87 bpm when the true rate was about 44, roughly
+  double. This alone makes the method worse than the naive peak while sitting.
+- **Subject 14, walking:** strongest motion about 104 per minute, true rate about 101, estimate
+  about 157. This is the known hard case.
+
+The tracker can be confident while wrong. At 80% coverage, the confidence score rejected only a
+third of the bad windows for subject 12 and about a tenth for subject 14.
+
+**These subjects can no longer guide changes.** Fixing doubled rates, slow recovery or
+overconfidence would need new unseen data to prove it. Any such change must be reported as
+made after seeing these results.
+
 ## Open questions
 
 | Phase | Question | Suggestion |
