@@ -156,7 +156,9 @@ def activity_figure(methods: dict, path: Path) -> None:
             values = [result["per_activity"][a]["mae"] for a in names]
             ax.barh(y, values, height, color=color, label=method)
             for yi, v in zip(y, values, strict=True):
-                ax.text(v + 0.4, yi, f"{v:.0f}", va="center")
+                ax.annotate(
+                    f"{v:.1f}", (v, yi), xytext=(4, 0), textcoords="offset points", va="center"
+                )
         ax.set_yticks(range(len(names)), [n.capitalize() for n in names])
         ax.invert_yaxis()
         ax.set_xlabel("Mean absolute error, bpm (average of subjects)")

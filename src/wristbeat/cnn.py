@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 
 from wristbeat.classical import FROZEN, read_scores, track
-from wristbeat.data import SUBJECTS, TUNING_SUBJECTS, load
+from wristbeat.data import ACTIVITY_FS, SUBJECTS, TUNING_SUBJECTS, load
+from wristbeat.experiments import WALKING
 from wristbeat.model import (
     BPM,
     SETTINGS,
@@ -17,6 +18,7 @@ from wristbeat.model import (
     predict,
     train,
 )
+from wristbeat.windows import window_activity
 
 HELD_OUT = SUBJECTS[len(TUNING_SUBJECTS) :]
 SEEDS = (0, 1, 2)
@@ -62,3 +64,46 @@ def train_all(folder: Path) -> tuple[dict[str, np.ndarray], dict]:
         print(f"{i}/{len(runs)} {name} seed {seed} test {tests} ({minutes:.1f} min)", flush=True)
     record = {"settings": asdict(SETTINGS), "device": best_device(), "seeds": list(SEEDS)}
     return out, record
+
+
+def run_controls(folder: Path) -> dict:
+    """Networks that should fail if results are honest, and one input removed at a time.
+
+    Trained on subjects 1-5 and tested on 6-15. Run after the main results were known, so
+    these explain the network; they are not used to choose one.
+    """
+    recordings = {s: load(folder, s) for s in SUBJECTS}
+
+    def shuffled(rec, seed):
+        labels = np.random.default_rng(seed).permutation(rec.hr_bpm)
+        return replace(rec, hr_bpm=labels)
+
+    variants = {
+        "Both signals": lambda rec, seed: rec,
+        "PPG only": lambda rec, seed: replace(rec, acc=np.zeros_like(rec.acc)),
+        "Acceleration only": lambda rec, seed: replace(rec, ppg=np.zeros_like(rec.ppg)),
+        "Shuffled training labels": shuffled,
+    }
+    out = {}
+    for name, change in variants.items():
+        by_seed = []
+        for seed in SEEDS:
+            net = train({s: change(recordings[s], seed) for s in TUNING_SUBJECTS}, seed=seed)
+            mae, walking = [], []
+            for s in HELD_OUT:
+                probability = predict(net, network_inputs(change(recordings[s], seed)))
+                probability = probability.astype(float)
+                score = probability / probability.max(axis=1, keepdims=True)
+                error = np.abs(track(BPM, score, FROZEN)[0] - recordings[s].hr_bpm)
+                walk = window_activity(recordings[s].activity, ACTIVITY_FS)[0] == WALKING
+                mae.append(error.mean())
+                if walk.any():
+                    walking.append(error[walk].mean())
+            by_seed.append({"overall": float(np.mean(mae)), "walking": float(np.mean(walking))})
+        out[name] = {
+            "mae_by_seed": by_seed,
+            "overall": float(np.mean([r["overall"] for r in by_seed])),
+            "walking": float(np.mean([r["walking"] for r in by_seed])),
+        }
+        print(name, out[name], flush=True)
+    return out
