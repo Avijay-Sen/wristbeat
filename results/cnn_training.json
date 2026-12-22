@@ -1,0 +1,45 @@
+{
+  "config": {
+    "archive_sha256": "5772387956e34e2e2dc4c2ddbeb98cb70569d5112fa4c13ee98a17680b84a1f3",
+    "subjects": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "window_s": 8,
+    "step_s": 2,
+    "range_bpm": [
+      30,
+      240
+    ],
+    "zero_pad_s": 64,
+    "settings": {
+      "epochs": 10,
+      "batch": 256,
+      "learning_rate": 0.002,
+      "weight_decay": 0.01,
+      "label_width_bpm": 2.0,
+      "speed_share": 0.5,
+      "slowest": 0.7,
+      "fastest": 1.6
+    },
+    "device": "mps",
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  }
+}

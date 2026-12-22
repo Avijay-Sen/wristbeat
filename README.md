@@ -4,24 +4,30 @@ Research prototype for heart rate estimation from a wrist optical sensor (PPG)
 while the wearer is moving. It uses the accelerometer to tell the pulse apart
 from motion.
 
-**Status:** the classical estimator is built and tested on people it was not tuned on. A small
-neural network and a C version are planned.
+**Status:** a classical method and a small neural network are built and tested on people they
+were not tuned or trained on. A C version of the classical method is next.
 
 ## Results so far
 
-Mean absolute error in bpm on 10 held-out people, with parameters tuned on 5 others
-([full tables](results/classical_heldout.md)):
+Mean absolute error in bpm on the same 10 held-out people
+([classical tables](results/classical_heldout.md), [network tables](results/cnn_comparison.md)):
 
-| | Classical method | Largest PPG peak | Guess the average |
-|---|---|---|---|
-| Overall | **5.3** | 18.1 | 18.7 |
-| Walking (9 people) | **10.9** | 29.4 | 14.3 |
-| Sitting | 4.8 | **2.7** | 32.9 |
+| | Classical + tracking | Network + tracking | Largest PPG peak | Guess the average |
+|---|---|---|---|---|
+| Overall | 5.3 | **4.1** | 18.1 | 18.7 |
+| Walking (9 people) | 10.9 | 10.9 | 29.4 | 14.3 |
+| Sitting | 4.8 | **1.6** | 2.7 | 32.9 |
 
-- **Overall it clearly beats both baselines**, for all 10 people.
-- **Walking is not settled.** It beats guessing the average for only 6 of 9 people.
-- **It can lock onto a wrong rate for minutes**, such as double the true rate, often with high
-  confidence. One such case is why it loses to the simplest method while sitting.
+Both methods learned from the same 5 people. Trained on 14 people, the network reaches 3.7.
+
+- **The network wins overall, but narrowly:** 1.2 bpm better, 95% interval 0.1 to 2.2.
+- **Tracking over time matters more than the method.** Without it, the network drops to 5.4.
+- **Walking is the weak spot for both.** Neither clearly beats guessing the average there.
+- **The classical method can lock onto a wrong rate for minutes**, such as double the true
+  rate, often with high confidence.
+- **The accelerometer helps the classical method while walking, but not the network,** which did
+  slightly better without it.
+- **The classical method is far smaller:** six tuned numbers against 96,609 parameters.
 
 [docs/design.md](docs/design.md) explains the method and these failures.
 
@@ -40,6 +46,8 @@ make check-data   # regenerate results/data_checks.json and the data figures
 make baselines    # score the two baselines on the tuning subjects
 make tune         # repeat the parameter search
 make classical    # score the classical method on the tuning subjects
+make cnn-report   # rebuild the network comparison from saved estimates
+make train-cnn    # retrain every network (about 10 minutes on an Apple GPU)
 ```
 
 ## Data and license

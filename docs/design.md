@@ -125,11 +125,63 @@ third of the bad windows for subject 12 and about a tenth for subject 14.
 overconfidence would need new unseen data to prove it. Any such change must be reported as
 made after seeing these results.
 
+## Phase 4: neural network
+
+Code: `src/wristbeat/model.py`. A 1D CNN with 96,609 parameters reads one 8 s window (PPG and
+three acceleration axes at 32 Hz) and outputs a probability for each candidate rate. That is
+the same form as the classical score, so the same tracking step, with the same frozen
+parameters, can follow either method.
+
+**Choices, all made on subjects 1-5** by leaving one person out, and committed (`462914b`)
+before testing on 6-15:
+
+- **Waveform rather than spectrum input.** A spectrum network was slower and no better.
+- **Speed changes during training.** Half the windows are played 0.7 to 1.6 times as fast, with
+  the label scaled to match. Without this the network failed on subject 5, whose heart rate goes
+  above anything in the other four people. It cut tracked error within subjects 1-5 from 7.9 to
+  4.9 bpm.
+- **A fixed 10 epochs, so no validation subjects.** The plan drew validation subjects from the
+  training group to decide when to stop. Nothing is decided per run here, so none are needed.
+
+**Fair comparison.** The classical method was tuned on five people. The network is trained both
+on the same five and on 14 (leave one subject out). All are compared on subjects 6-15. Those
+subjects had already been scored for the classical method, but played no part in the
+network's design.
+
+**Results** (`results/cnn_comparison.md`, overall MAE on subjects 6-15):
+
+| Method | People used | MAE (bpm) | Compared with classical |
+|---|---|---|---|
+| Classical | 5 | 5.3 | |
+| CNN alone | 5 | 5.4 | About equal |
+| CNN + tracking | 5 | 4.1 | 1.2 better (95% interval 0.1 to 2.2) |
+| CNN + tracking | 14 | 3.7 | 1.6 better (95% interval 0.6 to 2.5) |
+
+- **The network with tracking wins overall**, even with the same five people, though narrowly.
+- **Walking is not settled.** The network is better for only four of nine people.
+- **It avoids the two worst classical failures.** Subject 12 sitting falls from 32.1 to 2.1 bpm
+  and subject 14 walking from 44.6 to 10.5 (network trained on five).
+- **Tracking matters more than the choice of method.** Without it, the two are about equal.
+- **Alone, the network's confidence is poor.** Error stops falling below 70% coverage.
+
+**The accelerometer does not help this network.** Trained on PPG only, it is slightly better:
+3.7 against 4.0 bpm overall and 7.3 against 10.6 while walking, averaged over three seeds
+(`results/cnn_controls.json`). It may be learning habits of motion from five people that do not
+carry over. This was found after the main results, so PPG-only is not presented as our method.
+
+**Checks for leakage** (same file). Shuffled training labels give 14.4 bpm and acceleration
+alone 15.8, so the network is reading the pulse. Tests confirm that no run trains on a person it
+is tested on, and that changing the test person's data leaves the trained weights identical.
+
+**Cost** (`results/speed.json`, one desktop CPU thread, not a watch). Both take about 0.2 ms per
+window in Python, which says little about a watch. The network needs 3.3 million
+multiplications per window and 377 KB for its weights. The classical method has six tuned
+numbers. Training on an Apple GPU may not repeat to the last digit, so the estimates are saved.
+
 ## Open questions
 
 | Phase | Question | Suggestion |
 |---|---|---|
-| 4 | CNN trains on 14 subjects per fold, classical tunes on 5 | Compare on 6-15 and disclose, or also train a CNN on 1-5 |
 | 5 | A 4096-point real KISS FFT may exceed 64 KB with its buffers (estimate) | 2048 points, or compute only the heart rate band |
 | 5 | One tracking mismatch can persist across windows | Test C/Python parity with and without tracking |
 | 6 | Full reproduction is slow | Add a quick version that uses saved predictions |

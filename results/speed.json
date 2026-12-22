@@ -1,0 +1,10 @@
+{
+  "classical_spectrum_ms": 0.1622149999893736,
+  "cnn_ms": 0.1788872079923749,
+  "tracking_step_ms": 0.01491058399551548,
+  "cnn_parameters": 96609,
+  "cnn_parameter_kb_float32": 377.37890625,
+  "cnn_multiplications": 3303984,
+  "classical_tuned_parameters": 6,
+  "note": "Desktop CPU, Python code, one thread. Not a measurement on a watch."
+}
