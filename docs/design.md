@@ -22,6 +22,9 @@
 ## Phase 1 decisions
 
 - **Labels are not shifted** to correct the PPG delay of about 1.3 s (see `docs/data.md`).
+  The Phase 1 lag test asked for lowest error near zero shift and found it at +1.5 to
+  +2.5 s. That was reviewed and accepted as a documented limitation; the criterion in
+  `PLAN.md` is unchanged. Methods must not rely on sample-level PPG and motion alignment.
 - **The demo should not call BVP "raw".** It appears to be processed inside the wristband.
 - **Held-out walking results cover nine people.** Subject 6 has no walking data.
 
