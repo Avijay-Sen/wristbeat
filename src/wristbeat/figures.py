@@ -72,9 +72,7 @@ def signals_figure(rec: Recording, subject: int, path: Path) -> None:
             minutes = (windows * STEP_S + WINDOW_S / 2) / 60
             ax_hr.plot(minutes, rec.hr_bpm[windows], color=BLUE)
             ax_hr.plot((start + WINDOW_S / 2) / 60, hr, "o", ms=8, color=INK, mec="white", mew=1)
-            ax_hr.set_title(
-                f"Reference heart rate, whole activity (dot: window above, {hr:.0f} bpm)"
-            )
+            ax_hr.set_title(f"Reference heart rate (dot: window above, {hr:.0f} bpm)")
             ax_hr.set_xlabel("Minutes into recording")
 
             ax_spec.plot(*_spectrum(ppg, PPG_FS), color=BLUE, label="PPG")
