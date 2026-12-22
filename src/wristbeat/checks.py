@@ -3,6 +3,7 @@
 import numpy as np
 from scipy.signal import butter, find_peaks, sosfiltfilt
 
+from wristbeat.baselines import naive_peak
 from wristbeat.data import ACTIVITIES, ACTIVITY_FS, ECG_FS, Recording
 from wristbeat.windows import (
     ACC_FS,
@@ -80,15 +81,6 @@ def label_agreement(rec: Recording) -> dict:
     }
 
 
-def spectral_peak_bpm(windows: np.ndarray, fs: int) -> np.ndarray:
-    """Largest spectral peak in 30-240 bpm. Good enough at rest, which is all we need here."""
-    x = (windows - windows.mean(axis=1, keepdims=True)) * np.hanning(windows.shape[1])
-    n = 64 * fs  # zero-pad to 64 s, for bins about 0.94 bpm apart
-    bpm = np.fft.rfftfreq(n, 1 / fs) * 60
-    band = (bpm >= 30) & (bpm <= 240)
-    return bpm[band][np.abs(np.fft.rfft(x, n))[:, band].argmax(axis=1)]
-
-
 def lag_curve(rec: Recording, lags_s: np.ndarray) -> np.ndarray:
     """Median error while sitting when the PPG window starts lag seconds after its label's.
 
@@ -106,7 +98,7 @@ def lag_curve(rec: Recording, lags_s: np.ndarray) -> np.ndarray:
     curve = []
     for lag in lags_s:
         index = (starts + round(lag * PPG_FS))[:, None] + np.arange(size)
-        estimate = spectral_peak_bpm(rec.ppg[index], PPG_FS)
+        estimate = naive_peak(rec.ppg[index])
         curve.append(np.median(np.abs(estimate - rec.hr_bpm[sitting])))
     return np.array(curve)
 

@@ -1,0 +1,118 @@
+"""Error metrics. Errors are always estimate minus ECG reference, in bpm."""
+
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+
+import numpy as np
+
+from wristbeat.data import ACTIVITIES, TUNING_SUBJECTS
+
+
+@dataclass(frozen=True)
+class Scored:
+    """One subject's estimates with the matching reference and activity codes."""
+
+    estimate: np.ndarray
+    reference: np.ndarray
+    activity: np.ndarray
+
+    @property
+    def error(self) -> np.ndarray:
+        return self.estimate - self.reference
+
+
+def check_subjects_allowed(subjects: Iterable[int]) -> None:
+    """Stop held-out subjects from being scored by accident before the Phase 3 freeze."""
+    if held_out := sorted(set(subjects) - set(TUNING_SUBJECTS)):
+        raise ValueError(f"subjects {held_out} are held-out until parameters are frozen")
+
+
+def summarize(scored: dict[int, Scored]) -> dict:
+    """MAE per subject and activity, plus Bland-Altman statistics.
+
+    MAE is computed per subject and then averaged, so a longer recording does not count
+    more. Windows overlap by 6 s, so the number of windows overstates the evidence; the
+    number of subjects is the honest sample size.
+    """
+    for subject, s in scored.items():
+        if not np.isfinite(s.error).all():
+            raise ValueError(f"subject {subject} has errors that are not finite")
+    per_subject = {k: float(np.abs(s.error).mean()) for k, s in scored.items()}
+    return {
+        "mae": float(np.mean(list(per_subject.values()))),
+        "mae_per_subject": per_subject,
+        "per_activity": _per_activity(scored),
+        "bland_altman": bland_altman([s.error for s in scored.values()]),
+    }
+
+
+def _per_activity(scored: dict[int, Scored]) -> dict:
+    out = {}
+    for code, name in ACTIVITIES.items():
+        errors = [np.abs(s.error[s.activity == code]) for s in scored.values()]
+        errors = [e for e in errors if len(e)]
+        if errors:
+            out[name] = {
+                "mae": float(np.mean([e.mean() for e in errors])),
+                "subjects": len(errors),
+                "windows": sum(map(len, errors)),
+            }
+    return out
+
+
+def bland_altman(errors: Sequence[np.ndarray]) -> dict:
+    """Bias and 95% limits of agreement for repeated measurements per subject.
+
+    Windows from one person are alike, so the variance is split into within-subject and
+    between-subject parts by one-way ANOVA and added up (Bland and Altman 2007). The limits
+    assume roughly normal errors, so the observed 2.5th and 97.5th percentiles are given too.
+    """
+    pooled = np.concatenate(errors)
+    sizes = np.array([len(e) for e in errors])
+    means = np.array([e.mean() for e in errors])
+    n, k = len(pooled), len(errors)
+    bias = pooled.mean()
+    within = sum(((e - m) ** 2).sum() for e, m in zip(errors, means, strict=True)) / max(n - k, 1)
+    between = 0.0
+    if k > 1:
+        mean_square = (sizes * (means - bias) ** 2).sum() / (k - 1)
+        effective_size = (n - (sizes**2).sum() / n) / (k - 1)
+        between = max(0.0, (mean_square - within) / effective_size)
+    half_width = 1.96 * np.sqrt(within + between)
+    low, high = np.percentile(pooled, [2.5, 97.5])
+    return {
+        "bias": float(bias),
+        "lower": float(bias - half_width),
+        "upper": float(bias + half_width),
+        "observed_p2_5": float(low),
+        "observed_p97_5": float(high),
+    }
+
+
+def markdown_table(methods: dict[str, dict]) -> str:
+    """Tables of MAE and agreement, one column per method."""
+    names = list(methods)
+    results = list(methods.values())
+    header = f"| | {' | '.join(names)} |\n|---|{'---|' * len(names)}\n"
+
+    def row(label, values, fmt="{:.1f}"):
+        return f"| {label} | {' | '.join(fmt.format(v) for v in values)} |\n"
+
+    text = "## Mean absolute error (bpm)\n\n" + header
+    text += row("**Overall, mean of subjects**", [r["mae"] for r in results], "**{:.1f}**")
+    for subject in results[0]["mae_per_subject"]:
+        text += row(f"Subject {subject}", [r["mae_per_subject"][subject] for r in results])
+    text += "\n## Mean absolute error by activity (bpm)\n\n" + header
+    for activity in results[0]["per_activity"]:
+        text += row(activity.capitalize(), [r["per_activity"][activity]["mae"] for r in results])
+    text += "\n## Agreement with ECG (bpm, estimate minus reference)\n\n" + header
+    labels = {
+        "bias": "Bias",
+        "lower": "Lower 95% limit of agreement",
+        "upper": "Upper 95% limit of agreement",
+        "observed_p2_5": "Observed 2.5th percentile",
+        "observed_p97_5": "Observed 97.5th percentile",
+    }
+    for key, label in labels.items():
+        text += row(label, [r["bland_altman"][key] for r in results], "{:+.1f}")
+    return text

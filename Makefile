@@ -1,5 +1,5 @@
 # Kept compatible with GNU Make 3.81, the version macOS ships.
-.PHONY: setup lint format test check data check-data reproduce demo
+.PHONY: setup lint format test check data check-data baselines reproduce demo
 
 setup:
 	uv sync --locked
@@ -23,6 +23,9 @@ data:
 
 check-data:
 	uv run --locked wristbeat check-data
+
+baselines:
+	uv run --locked wristbeat baselines
 
 # Planned targets fail loudly so they cannot be mistaken for working ones.
 reproduce:

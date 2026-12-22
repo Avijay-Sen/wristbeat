@@ -7,11 +7,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.colors import LinearSegmentedColormap
 
 from wristbeat.data import ACTIVITY_FS, Recording
+from wristbeat.dsp import spectrum
 from wristbeat.windows import ACC_FS, PPG_FS, STEP_S, WINDOW_S, window_activity
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"  # colorblind-safe as a set
+BLUES = LinearSegmentedColormap.from_list("blues", ["#cce3fd", "#338ced", "#0e3d7e"])
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 STYLE = {
     "font.size": 10,
@@ -33,15 +36,12 @@ STYLE = {
 
 
 def _spectrum(x: np.ndarray, fs: int) -> tuple[np.ndarray, np.ndarray]:
-    """Amplitude from 30 to 240 bpm, scaled so the largest peak is 1."""
-    x = (x - x.mean(axis=0)) * np.hanning(len(x)).reshape(-1, *[1] * (x.ndim - 1))
-    n = 64 * fs
-    bpm = np.fft.rfftfreq(n, 1 / fs) * 60
-    amplitude = np.abs(np.fft.rfft(x, n, axis=0))
-    if x.ndim == 2:
+    """Spectrum of one window, scaled so the largest peak is 1."""
+    bpm, amplitude = spectrum(x[None], fs)
+    amplitude = amplitude[0]
+    if amplitude.ndim == 2:
         amplitude = np.linalg.norm(amplitude, axis=1)  # combine axes, whatever the wrist angle
-    band = (bpm >= 30) & (bpm <= 240)
-    return bpm[band], amplitude[band] / amplitude[band].max()
+    return bpm, amplitude / amplitude.max()
 
 
 def signals_figure(rec: Recording, subject: int, path: Path) -> None:
@@ -110,6 +110,58 @@ def lag_figure(lags_s: np.ndarray, curves: dict[int, np.ndarray], path: Path) ->
         fig.suptitle(
             "Error while sitting is lowest when PPG is read slightly late", x=0.01, ha="left"
         )
+        _save(fig, path)
+
+
+def bland_altman_figure(scored: dict, methods: dict, path: Path) -> None:
+    """Error against the ECG reference, as counts because there are thousands of windows."""
+    with plt.rc_context(STYLE):
+        fig, axes = plt.subplots(
+            1, len(scored), figsize=(11, 5), sharex=True, sharey=True, layout="constrained"
+        )
+        for ax, (name, by_subject) in zip(axes, scored.items(), strict=True):
+            reference = np.concatenate([s.reference for s in by_subject.values()])
+            error = np.concatenate([s.error for s in by_subject.values()])
+            cells = ax.hexbin(
+                reference, error, gridsize=60, extent=(30, 200, -160, 200), mincnt=1,
+                bins="log", vmin=1, vmax=1000, cmap=BLUES, linewidths=0,
+            )  # fmt: skip
+            stats = methods[name]["bland_altman"]
+            for key, label in {
+                "upper": "upper 95% limit",
+                "bias": "bias",
+                "lower": "lower 95% limit",
+            }.items():
+                ax.axhline(stats[key], color=INK, lw=1, ls="-" if key == "bias" else "--")
+                ax.annotate(
+                    f"{label} {stats[key]:+.1f}", (1, stats[key]), xytext=(-2, 3),
+                    xycoords=("axes fraction", "data"), textcoords="offset points", ha="right",
+                )  # fmt: skip
+            ax.set_title(name)
+            ax.set_xlabel("ECG reference heart rate, bpm")
+        axes[0].set_ylabel("Estimate minus reference, bpm")
+        fig.colorbar(cells, ax=axes, label="Windows per cell", shrink=0.8)
+        _save(fig, path)
+
+
+def activity_figure(methods: dict, path: Path) -> None:
+    names = list(next(iter(methods.values()))["per_activity"])
+    with plt.rc_context(STYLE | {"axes.grid.axis": "x"}):
+        fig, ax = plt.subplots(figsize=(8, 6), layout="constrained")
+        height = 0.36
+        for i, ((method, result), color) in enumerate(
+            zip(methods.items(), (BLUE, ORANGE), strict=False)
+        ):
+            y = np.arange(len(names)) + (i - 0.5) * (height + 0.04)
+            values = [result["per_activity"][a]["mae"] for a in names]
+            ax.barh(y, values, height, color=color, label=method)
+            for yi, v in zip(y, values, strict=True):
+                ax.text(v + 0.4, yi, f"{v:.0f}", va="center")
+        ax.set_yticks(range(len(names)), [n.capitalize() for n in names])
+        ax.invert_yaxis()
+        ax.set_xlabel("Mean absolute error, bpm (average of subjects)")
+        ax.set_title("Baseline error by activity, tuning subjects", pad=28)
+        ax.legend(ncols=2, loc="lower left", bbox_to_anchor=(-0.01, 1))
         _save(fig, path)
 
 
