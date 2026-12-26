@@ -78,7 +78,8 @@ scoring against another subject's labels gave about 26 bpm error and random spec
 
 **What each part adds.** Ablations are retuned, because borrowing the full method's parameters
 exaggerated the value of suppression several times over. Tracking does most of the work.
-Suppression adds little overall, matters most while walking, and is slightly worse on stairs.
+Suppression adds little overall, matters most while walking, and is slightly worse on stairs (tuning subjects). On held-out
+subjects it helped on stairs (12.0 against 16.8 bpm) and hurt while sitting (4.8 against 1.9).
 
 **Known weaknesses**
 
@@ -213,9 +214,20 @@ out the math library. Time is about 0.08 ms per window on a desktop. Neither was
 watch or microcontroller, and there is no fixed-point version. AddressSanitizer cannot run on
 the development Mac (it aborts even an empty program), so memory checking happens in CI on Linux.
 
-## Open questions
+## Phase 6: demo and reproduction
 
-| Phase | Question | Suggestion |
-|---|---|---|
-| 6 | Full reproduction is slow | Add a quick version that uses saved predictions |
-| 6 | Published numbers need checking in the original papers | Note that 7.65 is a CNN ensemble and 4.03 includes post-processing (4.44 without) |
+- **Excerpts are chosen by rule, not by hand** (`src/wristbeat/demo.py`): for each activity, the
+  held-out person with the middle error, in the middle of their longest stretch. The worst walking
+  result is added so that failure is visible too.
+- **Tracking starts fresh in each excerpt.** Errors are close to the full recordings, with one
+  telling exception: subject 12 sitting, the other bad failure, comes out nearly right when
+  started fresh (4.6 instead of 31.3 bpm over the same 4 minutes, one-off check). That error comes
+  from what the tracker remembered, not from the signal itself. The demo leaves it out because it
+  would look like a success.
+- **The app runs the real method live** and shares its chart with the README animation.
+- **`make reproduce` retrains the networks; `make reproduce-quick` uses their saved estimates.**
+  A full run in a fresh clone took about 18 minutes on the development Mac, starting from an
+  already downloaded archive. Every file came out identical, including the network estimates,
+  except for timings. Another computer may differ in the last digits, mainly in training.
+- **Published numbers** were checked against the papers. The 7.65 bpm result averages seven
+  networks, and 4.03 includes post-processing (4.44 without).

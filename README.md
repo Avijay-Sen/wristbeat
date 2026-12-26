@@ -1,16 +1,35 @@
 # wristbeat
 
-Research prototype for heart rate estimation from a wrist optical sensor (PPG)
-while the wearer is moving. It uses the accelerometer to tell the pulse apart
-from motion.
+[![CI](https://github.com/Avijay-Sen/wristbeat/actions/workflows/ci.yml/badge.svg)](https://github.com/Avijay-Sen/wristbeat/actions/workflows/ci.yml)
 
-**Status:** a classical method and a small neural network are built and tested on people they
-were not tuned or trained on. The classical method also runs in C, with fixed memory.
+Estimates heart rate from a wrist optical sensor during daily activity, with **5.3 bpm mean error
+across 10 held-out people**, using a C core that needs **26.5 KB of RAM**. A small neural network
+followed by the same tracking step lowers the error to 4.1 bpm.
 
-## Results so far
+This is a research prototype, not a medical device.
 
-Mean absolute error in bpm on the same 10 held-out people
-([classical tables](results/classical_heldout.md), [network tables](results/cnn_comparison.md)):
+![A walking excerpt: the wrist estimate follows the ECG reference](results/figures/demo.gif)
+
+*A walking excerpt from the person with the middle walking error, chosen by rule. The demo also
+includes the worst case, where the method fails.*
+
+## The problem
+
+A smartwatch measures pulse with light (PPG). Arm movement disturbs that light at frequencies
+close to the heartbeat, so a watch can lock onto footsteps instead of the pulse. An accelerometer
+shows which frequencies come from movement.
+
+The classical method:
+
+1. takes the spectrum of the last 8 s of PPG and acceleration;
+2. weakens PPG frequencies that also appear in the acceleration;
+3. tracks the most likely heart rate over time, using past data only;
+4. reports a heart rate and a confidence every 2 s.
+
+## Results
+
+Mean absolute error in bpm against chest ECG, on the 10 people (subjects 6-15) that neither method
+learned from:
 
 | | Classical + tracking | Network + tracking | Largest PPG peak | Guess the average |
 |---|---|---|---|---|
@@ -20,49 +39,92 @@ Mean absolute error in bpm on the same 10 held-out people
 
 Both methods learned from the same 5 people. Trained on 14 people, the network reaches 3.7.
 
+![Error by activity for the classical method and the network](results/figures/cnn_activity.png)
+
 - **The network wins overall, but narrowly:** 1.2 bpm better, 95% interval 0.1 to 2.2.
-- **Tracking over time matters more than the method.** Without it, the network drops to 5.4.
-- **Walking is the weak spot for both.** Neither clearly beats guessing the average there.
-- **The classical method can lock onto a wrong rate for minutes**, such as double the true
-  rate, often with high confidence.
-- **The accelerometer helps the classical method while walking, but not the network,** which did
-  slightly better without it.
+- **Tracking matters more than the method.** Without it, the network's error is 5.4 and the
+  classical method's is 11.7.
+- **The accelerometer helps less than expected.** Without motion suppression, the classical
+  method's error is 5.8 instead of 5.3. The network did slightly better without acceleration.
+- **Confidence is useful:** keeping the most confident 80% of windows lowers the classical error
+  from 5.3 to 3.9.
 - **The classical method is far smaller:** six tuned numbers against 96,609 parameters.
+- **The C version matches Python** within 1 bpm on all 64,697 windows, without dynamic memory.
 
-**C version** ([results](results/c_port.json)): it agrees with Python within 1 bpm on all 64,697
-windows and uses 26.5 KB of RAM, with no dynamic memory. This was measured on a desktop, not a
-watch.
+Full tables: [classical](results/classical_heldout.md), [network](results/cnn_comparison.md),
+[C version](results/c_port.json). [docs/traceability.md](docs/traceability.md) links each
+requirement to its code, test and result.
 
-[docs/design.md](docs/design.md) explains the method and these failures.
+### Published results, for context
 
-See [docs/data.md](docs/data.md) for what the data looks like.
-See [PLAN.md](PLAN.md) for the roadmap and [docs/design.md](docs/design.md) for decisions.
+These papers use the same dataset but different protocols, so this is not a ranking.
 
-## Development
+| Method | MAE (bpm) | Source |
+|---|---|---|
+| SpaMa (classical) | 15.56 | [Reiss et al. 2019](https://doi.org/10.3390/s19143079) |
+| SpaMaPlus (classical) | 11.06 | same |
+| Average of 7 CNNs | 7.65 | same |
+| PULSE (attention network) | 4.44, or 4.03 with post-processing | [Kasnesis et al. 2022](https://arxiv.org/abs/2210.11415) |
+| This project, network + tracking | 3.8 | [results](results/cnn_comparison.json) |
 
-Requires [uv](https://docs.astral.sh/uv/) and `make`.
+For this table only, our network is tested on all 15 people, each time trained on the other 14.
+Subjects 1-5 also shaped its design, which may flatter it slightly. The papers differ in how they
+choose models, and may differ in how they average errors.
+
+## Limitations
+
+- **Walking is not solved.** Neither method clearly beats guessing the average heart rate there:
+  the ranges of uncertainty include no advantage.
+- **The classical method can follow a wrong rate for minutes, with high confidence.** It read
+  about double the true rate for one person sitting, and was 44.6 bpm off for another walking.
+- **It is hardest when steps and heartbeat have similar rates.** Suppressing motion then weakens
+  the pulse too.
+- **Only 15 people, one device and one dataset.** Ten people give wide uncertainty.
+- **The PPG runs about 1.3 s behind the ECG** in this dataset. We document this and do not
+  correct for it.
+- **Nothing was measured on a watch.** Memory and timing come from a desktop computer.
+- A real medical device would need far more: a larger and more varied group of people, tests on
+  the final hardware, risk management and regulatory review.
+
+## Quick start
+
+Requires [uv](https://docs.astral.sh/uv/) and `make`. The demo and tests need no dataset.
 
 ```bash
 make setup
-make check        # lint and tests, no dataset needed
-make data         # download and convert the dataset (2.7 GB download, about 6 GB of disk)
-make check-data   # regenerate results/data_checks.json and the data figures
-make baselines    # score the two baselines on the tuning subjects
-make tune         # repeat the parameter search
-make classical    # score the classical method on the tuning subjects
-make cnn-report   # rebuild the network comparison from saved estimates
-make c-check      # build and test the C version, no dataset needed
-make c-report     # compare C with Python on every window, and measure memory
-make train-cnn    # retrain every network (about 10 minutes on an Apple GPU)
+make demo         # interactive demo in the browser
+make check        # lint and tests
+make c-check      # build and test the C version (needs a C compiler)
 ```
+
+To rebuild every table and figure (2.7 GB download, about 6 GB of disk):
+
+```bash
+make reproduce         # everything, including training (about 18 minutes on an Apple GPU)
+make reproduce-quick   # skips the parameter search and training, uses saved network estimates
+```
+
+The [Makefile](Makefile) lists the individual steps.
+
+## Where things are
+
+| Path | Contents |
+|---|---|
+| [src/wristbeat/](src/wristbeat) | Python: data, classical method, network, evaluation |
+| [c/](c) | C99 version, its tests and [KISS FFT](c/third_party/kissfft) |
+| [app/](app) | Interactive demo and its short excerpts |
+| [results/](results) | Every measured number, with its settings |
+| [docs/design.md](docs/design.md) | Decisions, failures and what was learned |
+| [docs/data.md](docs/data.md) | What is in the dataset, and its quirks |
+| [PLAN.md](PLAN.md) | The original plan and requirements |
 
 ## Data and license
 
-Code is MIT licensed. The project uses the PPG-DaLiA dataset
-([10.24432/C53890](https://doi.org/10.24432/C53890)), which is licensed separately
-under CC BY 4.0 and is not included here. The figures in `results/` are derived from it.
+Code is MIT licensed. The project uses PPG-DaLiA
+([10.24432/C53890](https://doi.org/10.24432/C53890)), licensed under CC BY 4.0. The full dataset is
+not included. `app/excerpts.npz` holds nine excerpts of about 4 minutes, cut from it and reduced to
+wrist PPG, wrist acceleration and heart rate. The figures and tables in `results/` are derived
+from it. The C version uses KISS FFT (BSD-3-Clause).
 
 > A. Reiss, I. Indlekofer, P. Schmidt and K. Van Laerhoven. Deep PPG: Large-Scale Heart Rate
 > Estimation with Convolutional Neural Networks. Sensors 19(14), 2019.
-
-This is not a medical device and is not intended for diagnosis or treatment.

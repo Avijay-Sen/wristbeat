@@ -6,5 +6,5 @@ comes from `make baselines` and covers tuning subjects 1-5 only, so it is not a 
 `parameter_search.json` comes from `make tune`, and `classical_tuning.*` from `make classical`.
 `cnn_estimates.npz` holds the network's estimates from `make train-cnn`; `cnn_comparison.*`,
 `cnn_controls.json` and `speed.json` come from the matching `make` commands.
-`c_port.json` comes from `make c-report`.
+`demo.json` comes from `make demo-files`, and `c_port.json` comes from `make c-report`.
 `classical_heldout.*` covers subjects 6-15 with frozen parameters.
