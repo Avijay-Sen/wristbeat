@@ -35,6 +35,18 @@ def numbers():
         "ram": f"{c['memory']['total_kb']:.1f} KB",
         "windows": f"{c['parity']['with_tracking']['windows']:,}",
         "parity": c["parity"]["with_tracking"]["share_within_1_bpm"],
+        "limits": [
+            f"{m['bland_altman']['lower']:+.1f} to {m['bland_altman']['upper']:+.1f}"
+            for m in columns
+        ],
+        "confidence": {
+            name: {(g["from"], g["to"]): g for g in cnn["confidence_check"][name]}
+            for name in ("Classical (5 people)", "CNN + tracking (5 people)")
+        },
+        "against_guessing": [
+            cnn["advantage_over_guessing"][name]["walking"]
+            for name in ("Classical (5 people)", "CNN + tracking (5 people)")
+        ],
         "parameters": f"{result('speed')['cnn_parameters']:,}",
     }
 
@@ -45,7 +57,17 @@ def test_readme_numbers_match_results(numbers):
     for row, key in (("Overall", "overall"), ("Walking (9 people)", "walking")):
         assert f"| {row} | {' | '.join(n[key])} |" in text
     assert f"| Sitting | {' | '.join(n['sitting'])} |" in text
+    assert f"| 95% limits of agreement | {' | '.join(n['limits'])} |" in text
+    classical, network = n["confidence"].values()
+    guess_classical, guess_network = n["against_guessing"]
     for claim in (
+        f"it averages {classical[0, 1]['stated']:.0%}, and {classical[0, 1]['actual']:.0%} of",
+        f"it averages {network[0, 1]['stated']:.0%}, but {network[0, 1]['actual']:.0%} are",
+        f"says about {network[0.7, 0.8]['stated']:.0%}, it is right "
+        f"{network[0.7, 0.8]['actual']:.0%} of the time",
+        f"Both are {guess_classical['mean_bpm']:.1f} bpm better",
+        f"({guess_classical['ci95'][0]:.1f} to {guess_classical['ci95'][1]:.1f} for the classical "
+        f"method, {guess_network['ci95'][0]:.1f} to {guess_network['ci95'][1]:.1f} for the network",
         f"with {n['overall'][0]} bpm mean error across 10 held-out people",
         f"C core that needs {n['ram']} of RAM",
         f"lowers the error to {n['overall'][1]} bpm",
@@ -60,6 +82,7 @@ def test_readme_numbers_match_results(numbers):
     ):
         assert claim in text, claim
     assert n["parity"] == 1
+    assert guess_classical["mean_bpm"] == pytest.approx(guess_network["mean_bpm"], abs=0.05)
 
 
 def test_traceability_numbers_match_results(numbers):

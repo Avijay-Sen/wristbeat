@@ -28,6 +28,9 @@ The download is a zip holding `readme.pdf` and `data.zip`. Inside that, each sub
 - **Subject 6** has valid data for about the first 1.5 hours only, so it has no lunch,
   walking or working windows. Walking results for held-out subjects therefore cover nine
   people, not ten.
+- **Who took part**, according to the paper: eight women and seven men aged 21 to 55, without
+  cardiovascular disease, with Fitzpatrick skin types II to IV. Results may not carry over to
+  other people.
 - Subjects 1 and 2 went down the stairs once instead of twice.
 
 ## Counts

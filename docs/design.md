@@ -231,3 +231,22 @@ the development Mac (it aborts even an empty program), so memory checking happen
   except for timings. Another computer may differ in the last digits, mainly in training.
 - **Published numbers** were checked against the papers. The 7.65 bpm result averages seven
   networks, and 4.03 includes post-processing (4.44 without).
+
+## Review before publishing
+
+A skeptical read of the finished repo, checking claims against evidence. No method, parameter or
+earlier result changed. It found and fixed:
+
+- **The demo stopped at an email prompt** on a computer that had never run Streamlit.
+- **The network's confidence is too high**, which nothing here said. A likely reason (not
+  tested) is that the tracking step was tuned for the classical method's flatter scores.
+  Retuning it is possible on subjects 1-5, but was not done. The classical confidence is close to
+  honest on average (`results/cnn_comparison.md`), but can still be high during long failures.
+- **Limits of agreement were missing from the README**, so the average error looked better than
+  single readings deserve.
+- **The network's uncertain walking result against guessing** had been checked but not saved.
+- **The README wrongly said the papers may average errors differently.** The per-person tables in
+  both papers show the same averaging as ours.
+- **The people in the dataset were not described.**
+
+The review reread the training, tuning and scoring code for leakage and found none.
