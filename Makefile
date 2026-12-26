@@ -1,5 +1,5 @@
 # Kept compatible with GNU Make 3.81, the version macOS ships.
-.PHONY: setup lint format test check data check-data baselines tune classical held-out train-cnn cnn-report cnn-controls speed c-check c-report reproduce demo
+.PHONY: setup lint format test check data check-data baselines tune classical held-out train-cnn cnn-report cnn-controls speed c-check c-report demo-files reports reproduce reproduce-quick demo
 
 setup:
 	uv sync --locked
@@ -63,9 +63,27 @@ c-check:
 c-report:
 	uv run --locked wristbeat c-report
 
-# Planned targets fail loudly so they cannot be mistaken for working ones.
-reproduce:
-	@echo "make reproduce: not implemented yet (Phase 6)" >&2; exit 1
+# Cuts the short excerpts the demo uses and draws the README animation.
+demo-files:
+	uv run --locked wristbeat demo-files
 
+# R8: rebuilds every table and figure, from the download to the demo, including training.
+# It scores subjects 6-15 again, which is safe because the parameters are frozen: the command
+# refuses to run with any others. Only timings should change.
+reproduce: setup data check-data baselines tune classical
+	$(MAKE) held-out APPROVED=1
+	$(MAKE) train-cnn cnn-controls speed reports
+
+# The same without the parameter search and training, using the saved network estimates.
+reproduce-quick: setup data check-data baselines classical
+	$(MAKE) held-out APPROVED=1
+	$(MAKE) reports
+
+reports: cnn-report c-report demo-files
+
+# Needs no dataset: short excerpts are included.
 demo:
-	@echo "make demo: not implemented yet (Phase 6)" >&2; exit 1
+	uv run --locked streamlit run app/demo.py
+
+# The steps above depend on each other's files, so never run them at the same time.
+.NOTPARALLEL:

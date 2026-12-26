@@ -231,6 +231,24 @@ def c_report() -> None:
     print(json.dumps({k: v for k, v in report.items() if k != "config"}, indent=2))
 
 
+def demo_files() -> None:
+    from wristbeat.demo import EXCERPTS, analyze, choose_excerpts, save_animation, save_excerpts
+
+    held_out = SUBJECTS[len(TUNING_SUBJECTS) :]
+    report = json.loads((RESULTS / "classical_heldout.json").read_text())
+    cases = choose_excerpts(
+        {s: load(NPZ, s) for s in held_out}, report["methods"]["Classical"]["per_activity"]
+    )
+    save_excerpts(cases, EXCERPTS)
+    summary = {
+        title: {"subject": case.subject, "windows": len(case.hr_bpm), "mae": analyze(case).mae}
+        for title, case in cases.items()
+    }
+    _save_json("demo", {"config": {"params": vars(FROZEN)}, "excerpts": summary})
+    save_animation("Walking", cases["Walking"], RESULTS / "figures" / "demo.gif")
+    print(json.dumps(summary, indent=2))
+
+
 def speed() -> None:
     from wristbeat.cnn_report import measure_speed
 
@@ -272,6 +290,7 @@ def main() -> None:
         "cnn-controls": cnn_controls,
         "speed": speed,
         "c-report": c_report,
+        "demo-files": demo_files,
     }
     parser.add_argument("command", choices=commands)
     parser.add_argument(

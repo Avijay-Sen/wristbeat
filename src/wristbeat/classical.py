@@ -33,26 +33,32 @@ FROZEN = Params(
 )
 
 
-def pulse_score(
+def suppress_motion(
     ppg_windows: np.ndarray, acc_windows: np.ndarray, params: Params
-) -> tuple[np.ndarray, np.ndarray]:
-    """How pulse-like each candidate rate looks in each window. Returns (bpm, score)."""
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Spectra from 30 to 480 bpm: (bpm, PPG, acceleration, PPG after motion suppression)."""
     # Go up to twice the top rate, so that every candidate's second harmonic is available.
     # Selecting bins here is also the 0.5-4 Hz band-pass.
     bpm, ppg = spectrum(ppg_windows, PPG_FS, MAX_BPM * 2)
     _, acc = spectrum(acc_windows, ACC_FS, MAX_BPM * 2)
     acc = np.linalg.norm(acc, axis=2)  # combine axes, so wrist orientation does not matter
-    in_range = bpm <= MAX_BPM
     ppg, acc = _tilt_and_scale(ppg, bpm, params.tilt), _tilt_and_scale(acc, bpm, params.tilt)
 
     # Divide rather than subtract: a pulse at the step rate is weakened, never erased.
     # When the wrist is still, the scaled acceleration is only noise, so ease off.
     motion_g = np.linalg.norm(acc_windows.std(axis=1), axis=1)
     strength = params.suppression * motion_g / (motion_g + MOTION_HALF_G)
-    clean = ppg / (1 + strength[:, None] * acc)
+    return bpm, ppg, acc, ppg / (1 + strength[:, None] * acc)
+
+
+def pulse_score(
+    ppg_windows: np.ndarray, acc_windows: np.ndarray, params: Params
+) -> tuple[np.ndarray, np.ndarray]:
+    """How pulse-like each candidate rate looks in each window. Returns (bpm, score)."""
+    bpm, _, _, clean = suppress_motion(ppg_windows, acc_windows, params)
 
     # Bins start at 30 bpm and are evenly spaced, so twice bin i's rate is at 2i + offset.
-    n = in_range.sum()
+    n = (bpm <= MAX_BPM).sum()
     offset = round(bpm[0] / (bpm[1] - bpm[0]))
     score = clean[:, :n] + params.harmonic * clean[:, 2 * np.arange(n) + offset]
     return bpm[:n], score / (score.max(axis=1, keepdims=True) + TINY)

@@ -1,0 +1,59 @@
+{
+  "config": {
+    "params": {
+      "tilt": 1.5,
+      "suppression": 2.0,
+      "harmonic": 0.75,
+      "sharpness": 1.0,
+      "drift_bpm": 2.5,
+      "restart": 1e-05
+    }
+  },
+  "excerpts": {
+    "Sitting": {
+      "subject": 13,
+      "windows": 120,
+      "mae": 1.3519919934694855
+    },
+    "Stairs": {
+      "subject": 7,
+      "windows": 120,
+      "mae": 2.625418830224123
+    },
+    "Table soccer": {
+      "subject": 9,
+      "windows": 120,
+      "mae": 4.846032534500648
+    },
+    "Cycling": {
+      "subject": 14,
+      "windows": 120,
+      "mae": 2.514313201263882
+    },
+    "Driving": {
+      "subject": 13,
+      "windows": 120,
+      "mae": 3.3625498823886706
+    },
+    "Lunch": {
+      "subject": 13,
+      "windows": 120,
+      "mae": 3.871958715815838
+    },
+    "Walking": {
+      "subject": 13,
+      "windows": 120,
+      "mae": 3.6772139655155525
+    },
+    "Walking, worst case": {
+      "subject": 14,
+      "windows": 120,
+      "mae": 51.746906471727165
+    },
+    "Working": {
+      "subject": 8,
+      "windows": 120,
+      "mae": 2.9256679979855194
+    }
+  }
+}

@@ -21,6 +21,7 @@ wristbeat = "wristbeat.cli:main"
 dev = [
     "pytest>=8",
     "ruff>=0.8",
+    "streamlit>=1.40",
 ]
 
 [build-system]
