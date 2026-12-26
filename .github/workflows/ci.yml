@@ -17,3 +17,4 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: make setup
       - run: make check
+      - run: make c-check SANITIZERS=address,undefined

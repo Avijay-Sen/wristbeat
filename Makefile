@@ -1,5 +1,5 @@
 # Kept compatible with GNU Make 3.81, the version macOS ships.
-.PHONY: setup lint format test check data check-data baselines tune classical held-out train-cnn cnn-report cnn-controls speed reproduce demo
+.PHONY: setup lint format test check data check-data baselines tune classical held-out train-cnn cnn-report cnn-controls speed c-check c-report reproduce demo
 
 setup:
 	uv sync --locked
@@ -53,6 +53,15 @@ cnn-controls:
 # Timings vary between machines and runs.
 speed:
 	uv run --locked wristbeat speed
+
+# C core: strict warnings, tests, sanitizers and a check for dynamic memory.
+# If AddressSanitizer does not work on your Mac: make c-check SANITIZERS=undefined
+c-check:
+	$(MAKE) -C c all test sanitize no-malloc
+
+# Compares C with Python on every window of all 15 subjects, and measures memory.
+c-report:
+	uv run --locked wristbeat c-report
 
 # Planned targets fail loudly so they cannot be mistaken for working ones.
 reproduce:

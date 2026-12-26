@@ -220,6 +220,17 @@ def cnn_controls() -> None:
     _save_json("cnn_controls", {"config": config, "controls": run_controls(NPZ)})
 
 
+def c_report() -> None:
+    from wristbeat.c_port import build, memory, parity_report
+
+    folder = build()
+    recordings = {s: load(NPZ, s) for s in SUBJECTS}
+    report = {"config": _config(SUBJECTS) | {"params": vars(FROZEN)}}
+    report |= {"memory": memory(folder), "parity": parity_report(folder, recordings)}
+    _save_json("c_port", report)
+    print(json.dumps({k: v for k, v in report.items() if k != "config"}, indent=2))
+
+
 def speed() -> None:
     from wristbeat.cnn_report import measure_speed
 
@@ -260,6 +271,7 @@ def main() -> None:
         "cnn-report": cnn_report,
         "cnn-controls": cnn_controls,
         "speed": speed,
+        "c-report": c_report,
     }
     parser.add_argument("command", choices=commands)
     parser.add_argument(
