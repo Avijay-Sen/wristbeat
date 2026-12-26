@@ -178,11 +178,44 @@ window in Python, which says little about a watch. The network needs 3.3 million
 multiplications per window and 377 KB for its weights. The classical method has six tuned
 numbers. Training on an Apple GPU may not repeat to the last digit, so the estimates are saved.
 
+## Phase 5: C port
+
+Code: `c/heart_rate.c`, a C99 port of the frozen classical method, including its known failures.
+The caller owns one `hr_state` struct, feeds it 2 s of samples at a time, and gets a rate and
+confidence back.
+
+- **Eight small FFTs instead of one large one.** The method needs a window zero-padded to eight
+  times its length. The same frequencies come from ordinary window-length FFTs of the signal
+  multiplied by slightly different rotations, so the largest FFT is 512 points, not 4096. Five
+  of the eight are enough because the input is real.
+- **Short list of drift weights.** The full table would be 225 x 225 numbers, about 200 KB.
+  Each weight depends only on distance, so 21 numbers do the same job.
+- **Bad input.** If samples are not finite, or the signal is flat, the result has confidence 0
+  and tracking restarts, so one bad sample cannot spoil later estimates. Python has no such rule.
+  It never triggered a visible difference on the dataset.
+- **KISS FFT 131.1.0**, unmodified, with its allocation switched off at compile time.
+
+**Results** (`results/c_port.json`):
+
+| Requirement | Target | Measured |
+|---|---|---|
+| R6: C and Python within 1 bpm | 99% of windows | 100% of 64,697, with and without tracking |
+| R7: RAM | 64 KB or less | 26.5 KB (25.1 KB state, 1.4 KB stack) |
+| R7: dynamic memory | None | None: the build fails if the core refers to an allocator |
+
+The largest difference between C and Python is 0.00005 bpm. Because that looks almost too good,
+constants in the C code were changed on purpose for subjects 5 and 12: every change was
+detected. One of them still agreed on 99.9% of windows, so the automatic test also limits the
+largest difference to 0.01 bpm and checks the constants directly.
+
+**Limits.** The stack figure adds up the compiler's own per-function sizes on a Mac and leaves
+out the math library. Time is about 0.08 ms per window on a desktop. Neither was measured on a
+watch or microcontroller, and there is no fixed-point version. AddressSanitizer cannot run on
+the development Mac (it aborts even an empty program), so memory checking happens in CI on Linux.
+
 ## Open questions
 
 | Phase | Question | Suggestion |
 |---|---|---|
-| 5 | A 4096-point real KISS FFT may exceed 64 KB with its buffers (estimate) | 2048 points, or compute only the heart rate band |
-| 5 | One tracking mismatch can persist across windows | Test C/Python parity with and without tracking |
 | 6 | Full reproduction is slow | Add a quick version that uses saved predictions |
 | 6 | Published numbers need checking in the original papers | Note that 7.65 is a CNN ensemble and 4.03 includes post-processing (4.44 without) |

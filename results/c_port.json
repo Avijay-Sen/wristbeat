@@ -1,0 +1,97 @@
+{
+  "config": {
+    "archive_sha256": "5772387956e34e2e2dc4c2ddbeb98cb70569d5112fa4c13ee98a17680b84a1f3",
+    "subjects": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "window_s": 8,
+    "step_s": 2,
+    "range_bpm": [
+      30,
+      240
+    ],
+    "zero_pad_s": 64,
+    "params": {
+      "tilt": 1.5,
+      "suppression": 2.0,
+      "harmonic": 0.75,
+      "sharpness": 1.0,
+      "drift_bpm": 2.5,
+      "restart": 1e-05
+    }
+  },
+  "memory": {
+    "state_bytes": 25688,
+    "stack_bytes_excluding_math_library": 1440,
+    "total_kb": 26.4921875,
+    "limit_kb": 64,
+    "dynamic_memory": false,
+    "note": "Sizes from this computer's compiler. A microcontroller's will differ slightly."
+  },
+  "parity": {
+    "with_tracking": {
+      "windows": 64697,
+      "share_within_1_bpm": 1.0,
+      "windows_beyond_1_bpm": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "median_difference_bpm": 4.566018361629176e-06,
+      "max_difference_bpm": 5.314732794658994e-05,
+      "max_confidence_difference": 2.9971027395436778e-06,
+      "c_mae_held_out_bpm": 5.313399952773979,
+      "desktop_ms_per_window": 0.0850985
+    },
+    "without_tracking": {
+      "windows": 64697,
+      "share_within_1_bpm": 1.0,
+      "windows_beyond_1_bpm": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0,
+        "13": 0,
+        "14": 0,
+        "15": 0
+      },
+      "median_difference_bpm": 4.768996575421625e-06,
+      "max_difference_bpm": 4.88548799921773e-05,
+      "max_confidence_difference": 1.934443957241072e-07
+    }
+  }
+}

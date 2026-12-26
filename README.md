@@ -5,7 +5,7 @@ while the wearer is moving. It uses the accelerometer to tell the pulse apart
 from motion.
 
 **Status:** a classical method and a small neural network are built and tested on people they
-were not tuned or trained on. A C version of the classical method is next.
+were not tuned or trained on. The classical method also runs in C, with fixed memory.
 
 ## Results so far
 
@@ -29,6 +29,10 @@ Both methods learned from the same 5 people. Trained on 14 people, the network r
   slightly better without it.
 - **The classical method is far smaller:** six tuned numbers against 96,609 parameters.
 
+**C version** ([results](results/c_port.json)): it agrees with Python within 1 bpm on all 64,697
+windows and uses 26.5 KB of RAM, with no dynamic memory. This was measured on a desktop, not a
+watch.
+
 [docs/design.md](docs/design.md) explains the method and these failures.
 
 See [docs/data.md](docs/data.md) for what the data looks like.
@@ -47,6 +51,8 @@ make baselines    # score the two baselines on the tuning subjects
 make tune         # repeat the parameter search
 make classical    # score the classical method on the tuning subjects
 make cnn-report   # rebuild the network comparison from saved estimates
+make c-check      # build and test the C version, no dataset needed
+make c-report     # compare C with Python on every window, and measure memory
 make train-cnn    # retrain every network (about 10 minutes on an Apple GPU)
 ```
 

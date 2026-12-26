@@ -37,5 +37,6 @@ measured results, then stop for review.
 - `make baselines` scores the two baselines on tuning subjects
 - `make tune` repeats the parameter search; `make classical` scores the frozen method on tuning subjects
 - `make train-cnn` retrains every network; `make cnn-report` rebuilds the comparison without training
+- `make c-check` builds and tests the C core (on this Mac add `SANITIZERS=undefined`); `make c-report` compares it with Python
 - `make held-out APPROVED=1` scores subjects 6-15. Only with the user's explicit approval.
 - `make format` fixes formatting
