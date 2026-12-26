@@ -95,7 +95,7 @@ Confidence intervals resample subjects, not windows, because neighboring windows
 
 ## Phase 3: held-out results
 
-Subjects 6-15 were scored with the parameters frozen in commit `4a2170c`. The run was repeated
+Subjects 6-15 were scored with the parameters frozen in commit `4881164`. The run was repeated
 once to add person-by-person comparisons to the report; every earlier number was identical. A
 separate implementation gave the same errors. Full tables: `results/classical_heldout.md`.
 
@@ -133,7 +133,7 @@ three acceleration axes at 32 Hz) and outputs a probability for each candidate r
 the same form as the classical score, so the same tracking step, with the same frozen
 parameters, can follow either method.
 
-**Choices, all made on subjects 1-5** by leaving one person out, and committed (`462914b`)
+**Choices, all made on subjects 1-5** by leaving one person out, and committed (`68fa786`)
 before testing on 6-15:
 
 - **Waveform rather than spectrum input.** A spectrum network was slower and no better.
