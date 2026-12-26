@@ -56,6 +56,21 @@ Nobody is tested with a network that was trained on them. The number of people u
 | CNN + tracking (14 people) | Overall | +1.6 | +0.6 to +2.5 | 9 of 10 |
 | CNN + tracking (14 people) | Walking | +1.5 | -6.4 to +11.3 | 4 of 9 |
 
+## Difference from guessing the average of subjects 1-5 (bpm)
+
+| Method | Where | Mean | 95% interval | Subjects better |
+|---|---|---|---|---|
+| Classical (5 people) | Overall | +13.4 | +10.8 to +16.8 | 10 of 10 |
+| Classical (5 people) | Walking | +3.4 | -7.7 to +13.0 | 6 of 9 |
+| CNN alone (5 people) | Overall | +13.4 | +10.2 to +16.9 | 10 of 10 |
+| CNN alone (5 people) | Walking | +2.3 | -4.4 to +8.2 | 7 of 9 |
+| CNN + tracking (5 people) | Overall | +14.6 | +11.8 to +17.9 | 10 of 10 |
+| CNN + tracking (5 people) | Walking | +3.4 | -3.9 to +10.3 | 7 of 9 |
+| CNN alone (14 people) | Overall | +13.9 | +10.7 to +17.5 | 10 of 10 |
+| CNN alone (14 people) | Walking | +3.3 | -4.1 to +10.4 | 6 of 9 |
+| CNN + tracking (14 people) | Overall | +15.0 | +12.2 to +18.4 | 10 of 10 |
+| CNN + tracking (14 people) | Walking | +4.9 | -3.2 to +12.9 | 7 of 9 |
+
 ## Overall error with different random seeds (bpm)
 
 | Network | Seed 0 (reported above) | Seed 1 | Seed 2 |
@@ -79,3 +94,32 @@ Nobody is tested with a network that was trained on them. The number of people u
 | 30% | 1.8 | 2.8 | 1.0 | 2.7 | 1.0 |
 | 20% | 1.5 | 2.8 | 0.9 | 2.7 | 0.9 |
 | 10% | 1.3 | 2.8 | 0.8 | 2.7 | 0.7 |
+
+## Is the confidence honest?
+
+Confidence claims to be the chance of being within 5 bpm of the ECG.
+
+| Method | Stated confidence | Windows | Average stated | Actually within 5 bpm |
+|---|---|---|---|---|
+| Classical (5 people) | 0% to 50% | 5678 | 40% | 34% |
+| Classical (5 people) | 50% to 70% | 11056 | 61% | 60% |
+| Classical (5 people) | 70% to 80% | 9472 | 75% | 78% |
+| Classical (5 people) | 80% to 90% | 16031 | 85% | 94% |
+| Classical (5 people) | 90% to 100% | 170 | 90% | 99% |
+| Classical (5 people) | All | 42407 | 71% | 74% |
+| CNN alone (5 people) | 0% to 50% | 42407 | 36% | 80% |
+| CNN alone (5 people) | All | 42407 | 36% | 80% |
+| CNN + tracking (5 people) | 0% to 50% | 581 | 42% | 30% |
+| CNN + tracking (5 people) | 50% to 70% | 2441 | 62% | 35% |
+| CNN + tracking (5 people) | 70% to 80% | 3292 | 76% | 46% |
+| CNN + tracking (5 people) | 80% to 90% | 6671 | 86% | 64% |
+| CNN + tracking (5 people) | 90% to 100% | 29422 | 96% | 94% |
+| CNN + tracking (5 people) | All | 42407 | 90% | 82% |
+| CNN alone (14 people) | 0% to 50% | 42407 | 37% | 82% |
+| CNN alone (14 people) | All | 42407 | 37% | 82% |
+| CNN + tracking (14 people) | 0% to 50% | 469 | 43% | 35% |
+| CNN + tracking (14 people) | 50% to 70% | 2137 | 62% | 34% |
+| CNN + tracking (14 people) | 70% to 80% | 2734 | 76% | 47% |
+| CNN + tracking (14 people) | 80% to 90% | 6016 | 86% | 65% |
+| CNN + tracking (14 people) | 90% to 100% | 31051 | 96% | 95% |
+| CNN + tracking (14 people) | All | 42407 | 91% | 84% |

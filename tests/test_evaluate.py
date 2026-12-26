@@ -6,6 +6,7 @@ from wristbeat.evaluate import (
     advantage,
     bland_altman,
     check_subjects_allowed,
+    confidence_check,
     coverage_curve,
     summarize,
 )
@@ -86,6 +87,18 @@ def test_coverage_curve_drops_the_least_confident_windows():
     assert curve[0] == {"coverage": 1.0, "mae": 4.5, "subjects": 1, "lowest_subject_coverage": 1.0}
     assert curve[2]["coverage"] == pytest.approx(0.8)
     assert curve[2]["mae"] == pytest.approx(3.5)
+
+
+def test_confidence_check_compares_stated_with_actual():
+    reference = np.full(4, 70.0)
+    estimate = reference + [0, 10, 4, 6]  # two of the four are within 5 bpm
+    confidence = np.array([1.0, 0.95, 0.6, 0.6])
+    scored = {1: Scored(estimate, reference, np.zeros(4, int), confidence)}
+    middle, top, everything = confidence_check(scored)
+    assert (middle["from"], middle["windows"], middle["actual"]) == (0.5, 2, 0.5)
+    assert (top["from"], top["windows"], top["actual"]) == (0.9, 2, 0.5)
+    assert everything["windows"] == 4
+    assert everything["stated"] == pytest.approx(0.7875)
 
 
 def test_confidence_interval_reflects_differences_between_subjects():

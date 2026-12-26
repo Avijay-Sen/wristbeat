@@ -99,6 +99,24 @@ def coverage_curve(scored: dict[int, Scored]) -> list[dict]:
     return curve
 
 
+def confidence_check(scored: dict[int, Scored], within_bpm: float = 5) -> list[dict]:
+    """Is confidence honest? It claims to be the chance of being within 5 bpm of the truth.
+
+    Windows are grouped by stated confidence, then compared with how often that was true.
+    """
+    confidence = np.concatenate([s.confidence for s in scored.values()])
+    correct = np.concatenate([np.abs(s.error) <= within_bpm for s in scored.values()])
+    out = []
+    for low, high in ((0, 0.5), (0.5, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1), (0, 1)):
+        # The top group includes exactly 1. The last group is every window.
+        chosen = (confidence >= low) & ((confidence < high) | (high == 1))
+        if chosen.any():
+            stated, actual = confidence[chosen].mean(), correct[chosen].mean()
+            row = {"from": low, "to": high, "windows": int(chosen.sum())}
+            out.append(row | {"stated": float(stated), "actual": float(actual)})
+    return out
+
+
 def _per_activity(scored: dict[int, Scored]) -> dict:
     out = {}
     for code, name in ACTIVITIES.items():
